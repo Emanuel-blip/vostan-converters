@@ -8,7 +8,16 @@ The output never contains `<html>`, `<head>`, `<body>` or `body { }` styles, so 
 | [`vostan-code-converter.html`](vostan-code-converter.html) | Source code → highlighted code block, optionally with tabs, a Copy button and an HTML preview |
 | [`vostan-markdown-converter.html`](vostan-markdown-converter.html) | Essays and notes in Markdown → styled article |
 
-## Getting started
+## Use the website
+
+Open either published app directly:
+
+- [Code converter](https://emanuel-blip.github.io/vostan-converters/vostan-code-converter.html)
+- [Markdown converter](https://emanuel-blip.github.io/vostan-converters/vostan-markdown-converter.html)
+
+No cloning, installation or account is needed. The tools run in your browser; your text and settings are saved in that browser's local storage. The root `index.html` remains a separate example page.
+
+## Getting started locally
 
 Open either file in a browser. There is nothing to install, build or run, and each app is a single file that works offline
 (only the optional *Prism.js* output loads files from a CDN).
