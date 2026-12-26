@@ -3,2045 +3,1125 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vostan Code-to-HTML Converter</title>
+<title>Vostan Code Converter</title>
 <style>
-  :root {
-    --bg: #0f1117;
-    --surface: #161922;
-    --surface-2: #1e222e;
-    --border: #2a2f3d;
-    --text: #e6e8ef;
-    --text-muted: #8b93a7;
-    --accent: #4f8cff;
-    --accent-hover: #3b76e8;
-    --success: #2ecc71;
-    --warning: #f1c40f;
-    --danger: #e74c3c;
-    --radius: 10px;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-  }
+:root{
+  --bg:#121016;--panel:#1a1720;--panel-2:#221e2a;--hover:#2c2736;--line:#322c3d;
+  --text:#eeeaf4;--muted:#a49cb3;--accent:#ff9f43;--accent-2:#e8486b;--on-accent:#1d1005;
+  --ok:#4fd69c;--bad:#ff6b6b;--glow:rgba(255,159,67,.13);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+}
+:root[data-ui="light"]{
+  --bg:#f7f3ee;--panel:#fffdfa;--panel-2:#f4eee7;--hover:#ebe2d8;--line:#e3d8cc;
+  --text:#2a2230;--muted:#75697c;--accent:#d9700f;--accent-2:#b8274c;--on-accent:#fff;
+  --ok:#14855a;--bad:#c62f3d;--glow:rgba(217,112,15,.12);
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background-attachment:fixed!important}
+body{background:radial-gradient(900px 420px at 8% -10%,var(--glow),transparent 70%),radial-gradient(700px 380px at 100% 0,rgba(232,72,107,.10),transparent 70%),var(--bg);
+  color:var(--text);font:14px/1.45 var(--sans)}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:12px;padding:14px 18px}
+.hidden{display:none!important}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-  * {
-    box-sizing: border-box;
-  }
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font:700 15px var(--mono);color:#fff;
+  background:linear-gradient(140deg,var(--accent),var(--accent-2));box-shadow:0 6px 18px rgba(232,72,107,.3)}
+.top h1{margin:0;font-size:17px;letter-spacing:-.01em}
+.top p{margin:0;font-size:12.5px;color:var(--muted)}
+.spacer{flex:1}
 
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    min-height: 100vh;
-  }
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--panel-2);border:1px solid var(--line);border-radius:11px}
+.seg>*{border:0;background:transparent;color:var(--muted);padding:5px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.seg>*:hover{color:var(--text)}
+.seg>.active{background:var(--panel);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 
-  .app {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 18px 24px 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-height: 100vh;
-  }
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font-size:12.5px;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{border-color:transparent;color:var(--on-accent);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,var(--accent-2)))}
+.btn.primary:hover{filter:brightness(1.08)}
 
-  /* Header */
-  .header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
+.options{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.field{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:600}
+select,input[type=text]{background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12.5px;font-weight:500;max-width:100%}
+.switch{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;user-select:none}
+.switch input{appearance:none;-webkit-appearance:none;margin:0;width:30px;height:18px;border-radius:99px;background:var(--hover);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--muted);transition:transform .15s}
+.switch input:checked{background:var(--accent);border-color:var(--accent)}
+.switch input:checked::after{transform:translateX(12px);background:#fff}
+.disabled{opacity:.4;pointer-events:none}
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+.work{flex:1;min-height:0;display:grid;grid-template-columns:var(--split,50%) 12px minmax(0,1fr)}
+.pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.splitter{cursor:col-resize;display:grid;place-items:center;touch-action:none}
+.splitter::before{content:"";width:4px;height:44px;border-radius:4px;background:var(--line);transition:background .15s,height .15s}
+.splitter:hover::before,.splitter:focus-visible::before{background:var(--accent);height:80px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+.bar .group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bar strong{font-size:13px;padding-left:4px}
+.foot{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;border-top:1px solid var(--line);background:var(--panel-2);font-size:11.5px;color:var(--muted)}
+.badge{padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.badge.ok{--accent:var(--ok)}
+.badge.warn{--accent:var(--bad)}
 
-  .brand-badge {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #4f8cff, #7c5cff);
-    display: grid;
-    place-items: center;
-    font-family: var(--mono);
-    font-weight: 700;
-    font-size: 15px;
-    color: #fff;
-    flex-shrink: 0;
-  }
+.editor{position:relative;flex:1;min-height:0;display:flex}
+.editor textarea{flex:1;width:100%;resize:none;border:0;outline:0;background:transparent;padding:14px 16px;font:13px/1.6 var(--mono);tab-size:2;caret-color:var(--accent)}
+.editor textarea::placeholder{color:var(--muted);opacity:.7}
+.editor.drag::after{content:"Drop to load";position:absolute;inset:10px;display:grid;place-items:center;border:2px dashed var(--accent);border-radius:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--accent);font-size:16px;font-weight:700;pointer-events:none}
 
-  .brand h1 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
+.output{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.output pre{flex:1;margin:0;overflow:auto;padding:14px 16px;font:12.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.stage{flex:1;min-height:0;display:flex;justify-content:center;background:var(--panel-2)}
+.stage iframe{width:100%;height:100%;border:0;background:#fff;transition:width .2s}
+.stage.phone iframe{width:390px;max-width:100%;border-inline:1px solid var(--line)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--muted)}
+.empty .art{font:700 46px var(--mono);background:linear-gradient(140deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.empty b{color:var(--text);font-size:15px}
+kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel-2)}
 
-  .brand p {
-    margin: 2px 0 0;
-    font-size: 13px;
-    color: var(--text-muted);
-  }
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;background:var(--text);color:var(--bg);font-size:13px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.2s;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast.error{background:var(--bad);color:#fff}
+.toast button{border:0;background:transparent;color:inherit;text-decoration:underline;font-weight:700;cursor:pointer}
 
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  /* Controls Bar */
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 14px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px 14px;
-  }
-
-  .control-group {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  .control-group label {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-muted);
-    white-space: nowrap;
-  }
-
-  select, input[type="text"] {
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 6px 10px;
-    font-size: 13px;
-    font-family: var(--sans);
-    outline: none;
-    transition: border-color 0.15s;
-  }
-
-  select:focus, input[type="text"]:focus {
-    border-color: var(--accent);
-  }
-
-  input#highlightInput {
-    width: 115px;
-  }
-
-  input#titleInput {
-    width: 170px;
-  }
-
-  .checkbox-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: var(--text);
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .checkbox-label input[type="checkbox"] {
-    accent-color: var(--accent);
-    width: 15px;
-    height: 15px;
-    cursor: pointer;
-  }
-
-  .checkbox-label.disabled {
-    opacity: 0.45;
-    pointer-events: none;
-  }
-
-  .divider {
-    width: 1px;
-    height: 22px;
-    background: var(--border);
-  }
-
-  /* Buttons */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 7px 12px;
-    font-size: 13px;
-    font-weight: 500;
-    font-family: var(--sans);
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, transform 0.05s;
-    white-space: nowrap;
-  }
-
-  .btn:hover {
-    background: #262b3a;
-    border-color: #3a4154;
-  }
-
-  .btn:active {
-    transform: translateY(1px);
-  }
-
-  .btn-primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-
-  .btn-primary:hover {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
-  }
-
-  .btn-sm {
-    padding: 5px 10px;
-    font-size: 12px;
-  }
-
-  /* Workspace */
-  .workspace {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    flex: 1;
-    min-height: 520px;
-  }
-
-  @media (max-width: 980px) {
-    .workspace {
-      grid-template-columns: 1fr;
-    }
-    .divider {
-      display: none;
-    }
-  }
-
-  .pane {
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    min-height: 460px;
-  }
-
-  .pane-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px 14px;
-    background: var(--surface-2);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .pane-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .pane-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-    background: rgba(79, 140, 255, 0.14);
-    color: #8ab4ff;
-    border: 1px solid rgba(79, 140, 255, 0.28);
-  }
-
-  .badge-safe {
-    background: rgba(46, 204, 113, 0.12);
-    color: #5ee293;
-    border-color: rgba(46, 204, 113, 0.3);
-  }
-
-  .badge-warn {
-    background: rgba(231, 76, 60, 0.14);
-    color: #ff7b6b;
-    border-color: rgba(231, 76, 60, 0.3);
-  }
-
-  /* File Tabs Bar */
-  .file-tabs-bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    background: #12141c;
-    border-bottom: 1px solid var(--border);
-    overflow-x: auto;
-  }
-
-  .file-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 9px;
-    border-radius: 6px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 12px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .file-tab.active {
-    background: rgba(79, 140, 255, 0.16);
-    border-color: rgba(79, 140, 255, 0.45);
-    color: var(--text);
-  }
-
-  .file-tab-close {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-size: 13px;
-    line-height: 1;
-    padding: 0 2px;
-    cursor: pointer;
-  }
-
-  .file-tab-close:hover {
-    color: var(--danger);
-  }
-
-  /* Editor */
-  .editor-wrap {
-    position: relative;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .editor-wrap.drag-over::after {
-    content: "Drop file(s) to load code";
-    position: absolute;
-    inset: 10px;
-    border: 2px dashed var(--accent);
-    border-radius: 8px;
-    background: rgba(15, 17, 23, 0.88);
-    display: grid;
-    place-items: center;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--accent);
-    pointer-events: none;
-  }
-
-  textarea#codeInput {
-    width: 100%;
-    flex: 1;
-    resize: none;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.55;
-    padding: 14px;
-    tab-size: 2;
-  }
-
-  textarea#codeInput::placeholder {
-    color: #5c6478;
-  }
-
-  /* Output Tabs */
-  .tabs {
-    display: flex;
-    gap: 4px;
-    background: var(--bg);
-    padding: 3px;
-    border-radius: 7px;
-    border: 1px solid var(--border);
-  }
-
-  .tab {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-family: var(--sans);
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 10px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-
-  .tab.active {
-    background: var(--surface-2);
-    color: var(--text);
-  }
-
-  .output-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-  }
-
-  pre#outputCode {
-    margin: 0;
-    padding: 14px;
-    flex: 1;
-    overflow: auto;
-    font-family: var(--mono);
-    font-size: 12.5px;
-    line-height: 1.55;
-    color: #cfd6e6;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  .empty-state {
-    flex: 1;
-    display: grid;
-    place-items: center;
-    text-align: center;
-    padding: 24px;
-    color: var(--text-muted);
-    font-size: 13px;
-  }
-
-  iframe#previewFrame,
-  iframe#appPreviewFrame {
-    width: 100%;
-    flex: 1;
-    border: none;
-    background: #ffffff;
-  }
-
-  .pane-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 14px;
-    border-top: 1px solid var(--border);
-    background: var(--surface-2);
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  /* Toast */
-  .toast {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: #232837;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-    opacity: 0;
-    transform: translateY(10px);
-    pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
-    z-index: 9999;
-  }
-
-  .toast.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .toast.error {
-    border-left-color: var(--danger);
-  }
-
-  .toast.success {
-    border-left-color: var(--success);
-  }
-
-  .hidden {
-    display: none !important;
-  }
+@media (max-width:920px){
+  .app{height:auto;min-height:100vh}
+  .work{display:flex;flex-direction:column;gap:12px}
+  .pane{height:70vh}
+  .splitter{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.tabs-row{display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line);overflow-x:auto}
+.ftab{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--muted);white-space:nowrap}
+.ftab.active{border-color:var(--accent);color:var(--text);background:var(--glow)}
+.ftab button{border:0;background:transparent;cursor:pointer;font-size:12px;padding:3px 8px}
+.ftab button+button{padding-left:0}
+.ftab button+button:hover{color:var(--bad)}
+input#titleInput{width:170px}
+input#highlightInput{width:110px}
 </style>
 </head>
 <body>
-
 <div class="app">
-  <header class="header">
-    <div class="brand">
-      <div class="brand-badge">&lt;/&gt;</div>
-      <div>
-        <h1>Vostan Code-to-HTML Converter</h1>
-        <p>Generates clean, scoped HTML snippets safe for Vostan (no &lt;body&gt;, &lt;html&gt;, or .body selectors)</p>
-      </div>
+  <header class="top">
+    <div class="logo" aria-hidden="true">&lt;/&gt;</div>
+    <div>
+      <h1>Vostan Code Converter</h1>
+      <p>Code in, self-contained HTML block out — ready to paste into Vostan.</p>
     </div>
-    <div class="header-actions">
-      <button type="button" class="btn" id="loadSampleBtn" title="Load a sample snippet">Load Sample</button>
-      <button type="button" class="btn btn-primary" id="convertBtn" title="Convert code (Ctrl+Enter)">Convert to HTML</button>
-    </div>
+    <div class="spacer"></div>
+    <nav class="seg" aria-label="Converters">
+      <a class="active" aria-current="page" href="vostan-code-converter.html">Code</a>
+      <a href="vostan-markdown-converter.html">Markdown</a>
+    </nav>
+    <button type="button" class="btn" id="uiTheme"></button>
+    <button type="button" class="btn" id="sampleBtn">✨ Try a sample</button>
   </header>
 
-  <section class="controls" aria-label="Conversion Options">
-    <div class="control-group">
-      <label for="langSelect">Language</label>
-      <select id="langSelect">
-        <option value="auto">Auto-detect</option>
-        <option value="html">HTML</option>
-        <option value="css">CSS</option>
-        <option value="javascript">JavaScript</option>
-        <option value="typescript">TypeScript</option>
-        <option value="python">Python</option>
-        <option value="cpp">C++</option>
-        <option value="c">C</option>
-        <option value="csharp">C#</option>
-        <option value="java">Java</option>
-        <option value="php">PHP</option>
-        <option value="sql">SQL</option>
-        <option value="bash">Bash / Shell</option>
-        <option value="json">JSON</option>
-        <option value="yaml">YAML</option>
-        <option value="markdown">Markdown</option>
-        <option value="plaintext">Plain Text</option>
-      </select>
-    </div>
-
-    <div class="control-group">
-      <label for="modeSelect">Output Format</label>
+  <section class="options" aria-label="Conversion options">
+    <label class="field">Language <select id="langSelect"></select></label>
+    <label class="field">Output
       <select id="modeSelect">
-        <option value="baked-css">Baked Highlighting + Scoped CSS (Recommended)</option>
-        <option value="inline-strict">Strict Sanitizer (Inline Styles Only, No &lt;style&gt;/&lt;script&gt;)</option>
-        <option value="prism">Prism.js (External CDN)</option>
+        <option value="baked-css">Highlighted + scoped CSS (recommended)</option>
+        <option value="inline-strict">Inline styles only (no &lt;style&gt;/&lt;script&gt;)</option>
+        <option value="prism">Prism.js (loads from CDN)</option>
       </select>
-    </div>
-
-    <div class="control-group">
-      <label for="themeSelect">Theme</label>
-      <select id="themeSelect">
-        <option value="dark">Dark (Tomorrow Night)</option>
-        <option value="light">Light</option>
-      </select>
-    </div>
-
-    <div class="control-group">
-      <label for="titleInput">Title</label>
-      <input type="text" id="titleInput" placeholder="Optional filename..." maxlength="80">
-    </div>
-
-    <div class="control-group">
-      <label for="highlightInput">Highlight lines</label>
-      <input type="text" id="highlightInput" placeholder="e.g. 2, 5-7" maxlength="60" title="Comma-separated line numbers or ranges (e.g. 2, 5-7)">
-    </div>
-
-    <div class="divider"></div>
-
-    <label class="checkbox-label" id="wrapCopyLabel">
-      <input type="checkbox" id="optCopyBtn" checked>
-      Copy button
     </label>
-    <label class="checkbox-label">
-      <input type="checkbox" id="optLangBadge" checked>
-      Language badge
+    <label class="field">Block theme
+      <select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option></select>
     </label>
-    <label class="checkbox-label">
-      <input type="checkbox" id="optLineNumbers" checked>
-      Line numbers
-    </label>
-    <label class="checkbox-label">
-      <input type="checkbox" id="optWrap">
-      Wrap lines
-    </label>
-    <label class="checkbox-label" id="wrapAssetsLabel" title="Uncheck for 2nd, 3rd, etc. blocks on the same Vostan page to avoid repeating CSS/JS">
-      <input type="checkbox" id="optIncludeAssets" checked>
-      Include CSS/JS assets
-    </label>
+    <label class="field">Title <input type="text" id="titleInput" placeholder="file name (optional)" maxlength="80"></label>
+    <label class="field">Highlight <input type="text" id="highlightInput" placeholder="e.g. 2, 5-7" maxlength="60"></label>
+    <label class="switch" id="copyOpt"><input type="checkbox" id="optCopyBtn" checked>Copy button</label>
+    <label class="switch"><input type="checkbox" id="optLangBadge" checked>Language tag</label>
+    <label class="switch"><input type="checkbox" id="optLineNumbers" checked>Line numbers</label>
+    <label class="switch"><input type="checkbox" id="optWrap">Wrap lines</label>
+    <label class="switch" id="assetsOpt" title="Turn off for the 2nd, 3rd… block on the same Vostan page, so CSS/JS is not repeated"><input type="checkbox" id="optIncludeAssets" checked>Include CSS/JS</label>
   </section>
 
-  <main class="workspace">
-    <!-- Left Pane: Input -->
-    <section class="pane">
-      <div class="pane-header">
-        <div class="pane-title">
-          <span>Source Code</span>
-          <span class="badge" id="detectedBadge">Waiting for input</span>
-        </div>
-        <div class="pane-actions">
-          <input type="file" id="fileInput" class="hidden" accept="*/*" multiple>
-          <button type="button" class="btn btn-sm btn-primary hidden" id="previewAppBtn" title="Run and preview this HTML application">▶ Preview App</button>
-          <button type="button" class="btn btn-sm" id="addTabBtn" title="Add another file tab for a multi-tab code block">+ Tab</button>
-          <button type="button" class="btn btn-sm" id="uploadBtn">Upload File(s)</button>
-          <button type="button" class="btn btn-sm" id="copyInputBtn">Copy</button>
-          <button type="button" class="btn btn-sm" id="clearBtn">Clear</button>
+  <main class="work" id="work">
+    <section class="pane" aria-label="Source">
+      <div class="bar">
+        <div class="group"><strong>Source</strong><span class="badge" id="detectedBadge"></span></div>
+        <div class="group">
+          <input type="file" id="fileInput" class="hidden" multiple>
+          <button type="button" class="btn" id="addTabBtn" title="Add a file to make a tabbed block">＋ Tab</button>
+          <button type="button" class="btn" id="uploadBtn">Open files</button>
+          <button type="button" class="btn" id="copyInputBtn">Copy</button>
+          <button type="button" class="btn" id="clearBtn">Clear</button>
         </div>
       </div>
-
-      <div class="file-tabs-bar hidden" id="fileTabsBar"></div>
-
-      <div class="editor-wrap" id="dropZone">
-        <textarea id="codeInput" spellcheck="false" placeholder="Paste your code here, or drag & drop one or more files..."></textarea>
+      <div class="tabs-row hidden" id="fileTabsBar"></div>
+      <div class="editor" id="dropZone">
+        <textarea id="codeInput" spellcheck="false" aria-label="Source code" placeholder="Paste code here, or drop one or more files…"></textarea>
       </div>
-
-      <div class="pane-footer">
-        <span id="inputStats">0 lines · 0 chars</span>
-        <span>Tip: Ctrl+Enter converts · Drop multiple files for tabbed block</span>
-      </div>
+      <div class="foot"><span id="inputStats"></span><span><kbd>Tab</kbd> indent · <kbd>Esc</kbd> <kbd>Tab</kbd> leave editor</span></div>
     </section>
 
-    <!-- Right Pane: Output & Preview -->
-    <section class="pane">
-      <div class="pane-header">
-        <div class="pane-title">
-          <div class="tabs" role="tablist">
-            <button type="button" class="tab active" id="tabHtml" role="tab" aria-selected="true">Generated HTML</button>
-            <button type="button" class="tab" id="tabPreview" role="tab" aria-selected="false">Live Preview</button>
-            <button type="button" class="tab hidden" id="tabAppPreview" role="tab" aria-selected="false">App Preview</button>
+    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Resize panes" aria-valuemin="25" aria-valuemax="75" tabindex="0"></div>
+
+    <section class="pane" aria-label="Output">
+      <div class="bar">
+        <div class="group">
+          <div class="seg" id="viewSeg">
+            <button type="button" class="active" data-view="html">HTML</button>
+            <button type="button" data-view="preview">Preview</button>
+            <button type="button" data-view="app" id="appView" class="hidden" title="Run the current HTML file on its own">▶ Run app</button>
           </div>
-          <span class="badge badge-safe hidden" id="safetyBadge">Vostan Safe</span>
+          <button type="button" class="btn hidden" id="widthBtn" title="Toggle phone width">📱</button>
+          <span class="badge hidden" id="safetyBadge"></span>
         </div>
-        <div class="pane-actions">
-          <button type="button" class="btn btn-sm btn-primary" id="copyOutputBtn">Copy HTML</button>
-          <button type="button" class="btn btn-sm" id="downloadBtn">Download .html</button>
+        <div class="group">
+          <button type="button" class="btn" id="downloadBtn">Download</button>
+          <button type="button" class="btn primary" id="copyOutputBtn" title="Ctrl+Enter">Copy HTML</button>
         </div>
       </div>
-
-      <div class="output-body">
-        <div class="empty-state" id="emptyOutput">
-          Paste or upload code on the left to generate a Vostan-ready HTML snippet.
+      <div class="output">
+        <div class="empty" id="emptyOutput">
+          <div class="art" aria-hidden="true">{ }</div>
+          <b>Nothing to convert yet</b>
+          <span>Paste code on the left, or press “Try a sample”.<br>Then <kbd>Ctrl</kbd> <kbd>Enter</kbd> copies the HTML.</span>
         </div>
-        <pre id="outputCode" class="hidden"></pre>
-        <iframe id="previewFrame" class="hidden" sandbox="allow-scripts" title="Live HTML Preview"></iframe>
-        <iframe id="appPreviewFrame" class="hidden" sandbox="allow-scripts" title="HTML Application Preview"></iframe>
+        <pre id="outputCode" class="hidden" tabindex="0"></pre>
+        <div class="stage hidden" id="stage"><iframe id="previewFrame" sandbox="allow-scripts" title="Preview"></iframe></div>
       </div>
-
-      <div class="pane-footer">
-        <span id="outputStats">0 chars</span>
-        <span id="outputModeNote">Scoped CSS · No &lt;body&gt; or .body</span>
-      </div>
+      <div class="foot"><span id="outputStats"></span><span id="modeNote"></span></div>
     </section>
   </main>
 </div>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(function () {
-  "use strict";
+<script id="core">
+const ESCAPE_MAP = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+};
 
-  const PREFS_KEY = "vostan_converter_prefs_v1";
+const LANG_LABELS = {
+  html: "HTML",
+  css: "CSS",
+  javascript: "JavaScript",
+  typescript: "TypeScript",
+  python: "Python",
+  cpp: "C++",
+  c: "C",
+  csharp: "C#",
+  java: "Java",
+  php: "PHP",
+  sql: "SQL",
+  bash: "Bash",
+  json: "JSON",
+  yaml: "YAML",
+  markdown: "Markdown",
+  plaintext: "Plain Text"
+};
 
-  const ESCAPE_MAP = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  };
+const EXT_MAP = {
+  html: "html", htm: "html", xml: "html", svg: "html",
+  css: "css", scss: "css",
+  js: "javascript", mjs: "javascript", cjs: "javascript", jsx: "javascript",
+  ts: "typescript", tsx: "typescript",
+  py: "python", pyw: "python",
+  cpp: "cpp", cc: "cpp", cxx: "cpp", hpp: "cpp", hh: "cpp",
+  c: "c", h: "c",
+  cs: "csharp",
+  java: "java",
+  php: "php",
+  sql: "sql",
+  sh: "bash", bash: "bash", zsh: "bash",
+  json: "json",
+  yml: "yaml", yaml: "yaml",
+  md: "markdown", markdown: "markdown",
+  txt: "plaintext"
+};
 
-  const LANG_LABELS = {
-    html: "HTML",
-    css: "CSS",
-    javascript: "JavaScript",
-    typescript: "TypeScript",
-    python: "Python",
-    cpp: "C++",
-    c: "C",
-    csharp: "C#",
-    java: "Java",
-    php: "PHP",
-    sql: "SQL",
-    bash: "Bash",
-    json: "JSON",
-    yaml: "YAML",
-    markdown: "Markdown",
-    plaintext: "Plain Text"
-  };
+// Token color palettes for Dark (Tomorrow Night) and Light themes
+const TOKEN_COLORS = {
+  dark: {
+    comment: "#7f848e",
+    string: "#98c379",
+    number: "#d19a66",
+    keyword: "#c678dd",
+    builtin: "#56b6c2",
+    tag: "#e06c75",
+    attr: "#d19a66",
+    property: "#61afef",
+    operator: "#abb2bf",
+    plain: "#e6e8ef"
+  },
+  light: {
+    comment: "#6a737d",
+    string: "#22863a",
+    number: "#005cc5",
+    keyword: "#d73a49",
+    builtin: "#6f42c1",
+    tag: "#22863a",
+    attr: "#6f42c1",
+    property: "#005cc5",
+    operator: "#24292e",
+    plain: "#1f2328"
+  }
+};
 
-  const EXT_MAP = {
-    html: "html", htm: "html", xml: "html", svg: "html",
-    css: "css", scss: "css",
-    js: "javascript", mjs: "javascript", cjs: "javascript", jsx: "javascript",
-    ts: "typescript", tsx: "typescript",
-    py: "python", pyw: "python",
-    cpp: "cpp", cc: "cpp", cxx: "cpp", hpp: "cpp", hh: "cpp",
-    c: "c", h: "c",
-    cs: "csharp",
-    java: "java",
-    php: "php",
-    sql: "sql",
-    sh: "bash", bash: "bash", zsh: "bash",
-    json: "json",
-    yml: "yaml", yaml: "yaml",
-    md: "markdown", markdown: "markdown",
-    txt: "plaintext"
-  };
+const KEYWORDS = {
+  javascript: new Set(["async","await","break","case","catch","class","const","continue","debugger","default","delete","do","else","export","extends","finally","for","from","function","if","import","in","instanceof","let","new","of","return","static","super","switch","this","throw","try","typeof","var","void","while","with","yield","true","false","null","undefined"]),
+  typescript: new Set(["abstract","any","as","async","await","boolean","break","case","catch","class","const","continue","declare","default","delete","do","else","enum","export","extends","finally","for","from","function","if","implements","import","in","instanceof","interface","is","keyof","let","namespace","never","new","number","of","private","protected","public","readonly","return","static","string","super","switch","this","throw","try","type","typeof","unknown","var","void","while","yield","true","false","null","undefined"]),
+  python: new Set(["and","as","assert","async","await","break","class","continue","def","del","elif","else","except","False","finally","for","from","global","if","import","in","is","lambda","None","nonlocal","not","or","pass","raise","return","True","try","while","with","yield"]),
+  cpp: new Set(["alignas","alignof","and","asm","auto","bool","break","case","catch","char","class","const","constexpr","continue","default","delete","do","double","else","enum","explicit","export","extern","false","float","for","friend","goto","if","inline","int","long","mutable","namespace","new","noexcept","nullptr","operator","private","protected","public","register","return","short","signed","sizeof","static","struct","switch","template","this","throw","true","try","typedef","typename","union","unsigned","using","virtual","void","volatile","while","include","define"]),
+  c: new Set(["auto","break","case","char","const","continue","default","do","double","else","enum","extern","float","for","goto","if","inline","int","long","register","restrict","return","short","signed","sizeof","static","struct","switch","typedef","union","unsigned","void","volatile","while","NULL","include","define"]),
+  csharp: new Set(["abstract","as","async","await","base","bool","break","byte","case","catch","char","checked","class","const","continue","decimal","default","delegate","do","double","else","enum","event","explicit","extern","false","finally","fixed","float","for","foreach","goto","if","implicit","in","int","interface","internal","is","lock","long","namespace","new","null","object","operator","out","override","params","private","protected","public","readonly","ref","return","sbyte","sealed","short","sizeof","stackalloc","static","string","struct","switch","this","throw","true","try","typeof","uint","ulong","unchecked","unsafe","ushort","using","var","virtual","void","volatile","while"]),
+  java: new Set(["abstract","assert","boolean","break","byte","case","catch","char","class","const","continue","default","do","double","else","enum","extends","false","final","finally","float","for","goto","if","implements","import","instanceof","int","interface","long","native","new","null","package","private","protected","public","return","short","static","strictfp","super","switch","synchronized","this","throw","throws","transient","true","try","void","volatile","while"]),
+  php: new Set(["abstract","and","array","as","break","callable","case","catch","class","clone","const","continue","declare","default","die","do","echo","else","elseif","empty","enddeclare","endfor","endforeach","endif","endswitch","endwhile","eval","exit","extends","false","final","finally","fn","for","foreach","function","global","goto","if","implements","include","include_once","instanceof","insteadof","interface","isset","list","match","namespace","new","null","or","print","private","protected","public","readonly","require","require_once","return","static","switch","throw","trait","true","try","unset","use","var","while","xor","yield"]),
+  sql: new Set(["SELECT","FROM","WHERE","INSERT","INTO","VALUES","UPDATE","SET","DELETE","CREATE","TABLE","ALTER","DROP","INDEX","JOIN","INNER","LEFT","RIGHT","OUTER","ON","GROUP","BY","ORDER","ASC","DESC","LIMIT","OFFSET","HAVING","AS","AND","OR","NOT","NULL","IS","IN","EXISTS","DISTINCT","UNION","ALL","CASE","WHEN","THEN","ELSE","END","PRIMARY","KEY","FOREIGN","REFERENCES"]),
+  bash: new Set(["if","then","else","elif","fi","for","in","do","done","while","until","case","esac","function","return","exit","export","local","readonly","unset","echo","printf","cd","ls","grep","sed","awk","sudo","apt","npm","git","true","false"])
+};
 
-  // Token color palettes for Dark (Tomorrow Night) and Light themes
-  const TOKEN_COLORS = {
-    dark: {
-      comment: "#7f848e",
-      string: "#98c379",
-      number: "#d19a66",
-      keyword: "#c678dd",
-      builtin: "#56b6c2",
-      tag: "#e06c75",
-      attr: "#d19a66",
-      property: "#61afef",
-      operator: "#abb2bf",
-      plain: "#e6e8ef"
-    },
-    light: {
-      comment: "#6a737d",
-      string: "#22863a",
-      number: "#005cc5",
-      keyword: "#d73a49",
-      builtin: "#6f42c1",
-      tag: "#22863a",
-      attr: "#6f42c1",
-      property: "#005cc5",
-      operator: "#24292e",
-      plain: "#1f2328"
+const BUILTINS = new Set(["console","window","document","Math","JSON","Array","Object","String","Number","Boolean","Promise","Set","Map","Error","std","cout","cin","endl","print","len","range","str","int","float","list","dict","set","tuple","System","Out","COUNT","SUM","AVG","MIN","MAX"]);
+
+KEYWORDS.json = new Set(["true","false","null"]);
+KEYWORDS.yaml = new Set(["true","false","null","yes","no"]);
+
+const escapeHTML = (text) => text.replace(/[&<>"']/g, (ch) => ESCAPE_MAP[ch]);
+const normalizeNewlines = (text) => text.replace(/\r\n?/g, "\n");
+
+function parseLineRanges(str) {
+  const set = new Set();
+  for (const part of String(str || "").split(",")) {
+    const m = /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(part);
+    if (!m) continue;
+    const a = Number(m[1]), b = Number(m[2] || m[1]);
+    const start = Math.min(a, b), end = Math.min(Math.max(a, b), start + 500);
+    for (let i = start; i <= end; i++) set.add(i);
+  }
+  return set;
+}
+
+function detectLanguage(code) {
+  const sample = code.slice(0, 4000).trim();
+  if (!sample) return "plaintext";
+  if (/^<\?php\b/i.test(sample)) return "php";
+  if (/^#!.*\bpython/.test(sample)) return "python";
+  if (/^#!.*\bnode\b/.test(sample)) return "javascript";
+  if (/^#!.*(?:bash|sh|zsh)\b/.test(sample)) return "bash";
+  if (/^<!DOCTYPE\s+html|^<(?:html|head|body|svg)\b|<\/(?:div|span|p|a|ul|ol|li|h[1-6]|button|table|canvas|script|style|section|main|header|footer)>/i.test(sample)) return "html";
+  if (/^[\[{]/.test(sample)) {
+    try { JSON.parse(code.trim()); return "json"; } catch (_) {}
+  }
+  if (/^\s*#include\s*<(?:[a-z_]+)>|\busing\s+namespace\s+\w+\s*;|\bstd::\w+|\btemplate\s*<|\bc(?:out|in)\s*(?:<<|>>)/m.test(sample)) return "cpp";
+  if (/^\s*#include\s*[<"][\w./]+\.h[>"]/m.test(sample) || /\bint\s+main\s*\([^)]*\)\s*\{[\s\S]*\bprintf\s*\(/.test(sample)) return "c";
+  if (/\busing\s+System\b|\bConsole\.Write(?:Line)?\s*\(/.test(sample)) return "csharp";
+  if (/\bpublic\s+(?:final\s+)?class\s+\w+|\bSystem\.out\.print/.test(sample)) return "java";
+  if (/^\s*(?:from\s+[\w.]+\s+import\s|def\s+\w+\s*\(|class\s+\w+[^\n{]*:\s*$|if\s+__name__\s*==|elif\s)/m.test(sample) ||
+      /^\s*import\s+[\w.]+(?:\s+as\s+\w+)?\s*$/m.test(sample) ||
+      (/^\s*print\s*\(/m.test(sample) && !/[;{]\s*$/m.test(sample))) return "python";
+  if (/\binterface\s+\w+[^\n=]*\{|\btype\s+\w+\s*=|[\w)]\s*:\s*(?:string|number|boolean|unknown|any|void)\b(?!-)/.test(sample)) return "typescript";
+  if (/\b(?:function\b\s*\w*\s*\(|(?:const|let|var)\s+[\w{\[]|console\.\w+\s*\(|document\.\w+|require\s*\(|export\s+(?:default|const|function)|import\s[^\n]*\sfrom\s)|=>\s*[{(]/.test(sample)) return "javascript";
+  if (/^\s*(?:SELECT\s[\s\S]*?\sFROM\s|INSERT\s+INTO\s|UPDATE\s+\w+\s+SET\s|DELETE\s+FROM\s|CREATE\s+TABLE\s|ALTER\s+TABLE\s)/i.test(sample)) return "sql";
+  if (/^#{1,6}\s+\S[\s\S]*^```/m.test(sample)) return "markdown";
+  if (/^[^\n{}();=]{1,120}\{\s*[-\w]+\s*:[^;{}]+[;}]/m.test(sample)) return "css";
+  if (/^\s*(?:\$\s+)?(?:echo|export|sudo|apt|npm|npx|git|cd|ls|mkdir|pip|curl|chmod)\s+/m.test(sample)) return "bash";
+  return "plaintext";
+}
+
+const resolveLanguage = (code, selected) => (selected && selected !== "auto" ? selected : detectLanguage(code));
+
+// Lightweight, O(n) single-pass tokenizer
+function tokenize(code, lang) {
+  const src = normalizeNewlines(code);
+  if (lang === "plaintext") return [{ type: "plain", text: src }];
+
+  const tokens = [];
+  let i = 0;
+  const len = src.length;
+
+  const push = (type, text) => {
+    if (!text) return;
+    const last = tokens[tokens.length - 1];
+    if (last && last.type === type) {
+      last.text += text;
+    } else {
+      tokens.push({ type, text });
     }
   };
 
-  const KEYWORDS = {
-    javascript: new Set(["async","await","break","case","catch","class","const","continue","debugger","default","delete","do","else","export","extends","finally","for","from","function","if","import","in","instanceof","let","new","of","return","static","super","switch","this","throw","try","typeof","var","void","while","with","yield","true","false","null","undefined"]),
-    typescript: new Set(["abstract","any","as","async","await","boolean","break","case","catch","class","const","continue","declare","default","delete","do","else","enum","export","extends","finally","for","from","function","if","implements","import","in","instanceof","interface","is","keyof","let","namespace","never","new","number","of","private","protected","public","readonly","return","static","string","super","switch","this","throw","try","type","typeof","unknown","var","void","while","yield","true","false","null","undefined"]),
-    python: new Set(["and","as","assert","async","await","break","class","continue","def","del","elif","else","except","False","finally","for","from","global","if","import","in","is","lambda","None","nonlocal","not","or","pass","raise","return","True","try","while","with","yield"]),
-    cpp: new Set(["alignas","alignof","and","asm","auto","bool","break","case","catch","char","class","const","constexpr","continue","default","delete","do","double","else","enum","explicit","export","extern","false","float","for","friend","goto","if","inline","int","long","mutable","namespace","new","noexcept","nullptr","operator","private","protected","public","register","return","short","signed","sizeof","static","struct","switch","template","this","throw","true","try","typedef","typename","union","unsigned","using","virtual","void","volatile","while","include","define"]),
-    c: new Set(["auto","break","case","char","const","continue","default","do","double","else","enum","extern","float","for","goto","if","inline","int","long","register","restrict","return","short","signed","sizeof","static","struct","switch","typedef","union","unsigned","void","volatile","while","NULL","include","define"]),
-    csharp: new Set(["abstract","as","async","await","base","bool","break","byte","case","catch","char","checked","class","const","continue","decimal","default","delegate","do","double","else","enum","event","explicit","extern","false","finally","fixed","float","for","foreach","goto","if","implicit","in","int","interface","internal","is","lock","long","namespace","new","null","object","operator","out","override","params","private","protected","public","readonly","ref","return","sbyte","sealed","short","sizeof","stackalloc","static","string","struct","switch","this","throw","true","try","typeof","uint","ulong","unchecked","unsafe","ushort","using","var","virtual","void","volatile","while"]),
-    java: new Set(["abstract","assert","boolean","break","byte","case","catch","char","class","const","continue","default","do","double","else","enum","extends","false","final","finally","float","for","goto","if","implements","import","instanceof","int","interface","long","native","new","null","package","private","protected","public","return","short","static","strictfp","super","switch","synchronized","this","throw","throws","transient","true","try","void","volatile","while"]),
-    php: new Set(["abstract","and","array","as","break","callable","case","catch","class","clone","const","continue","declare","default","die","do","echo","else","elseif","empty","enddeclare","endfor","endforeach","endif","endswitch","endwhile","eval","exit","extends","false","final","finally","fn","for","foreach","function","global","goto","if","implements","include","include_once","instanceof","insteadof","interface","isset","list","match","namespace","new","null","or","print","private","protected","public","readonly","require","require_once","return","static","switch","throw","trait","true","try","unset","use","var","while","xor","yield"]),
-    sql: new Set(["SELECT","FROM","WHERE","INSERT","INTO","VALUES","UPDATE","SET","DELETE","CREATE","TABLE","ALTER","DROP","INDEX","JOIN","INNER","LEFT","RIGHT","OUTER","ON","GROUP","BY","ORDER","ASC","DESC","LIMIT","OFFSET","HAVING","AS","AND","OR","NOT","NULL","IS","IN","EXISTS","DISTINCT","UNION","ALL","CASE","WHEN","THEN","ELSE","END","PRIMARY","KEY","FOREIGN","REFERENCES"]),
-    bash: new Set(["if","then","else","elif","fi","for","in","do","done","while","until","case","esac","function","return","exit","export","local","readonly","unset","echo","printf","cd","ls","grep","sed","awk","sudo","apt","npm","git","true","false"])
-  };
+  const isIdentStart = (ch) => /[a-zA-Z_$]/.test(ch);
+  const isIdentChar = (ch) => /[a-zA-Z0-9_$-]/.test(ch);
 
-  const BUILTINS = new Set(["console","window","document","Math","JSON","Array","Object","String","Number","Boolean","Promise","Set","Map","Error","std","cout","cin","endl","print","len","range","str","int","float","list","dict","set","tuple","System","Out","COUNT","SUM","AVG","MIN","MAX"]);
+  const kwSet = KEYWORDS[lang] || null;
+  const isSql = lang === "sql";
+  const hasHashComment = lang === "python" || lang === "bash" || lang === "yaml" || lang === "php";
+  const hasSlashComment = ["javascript", "typescript", "cpp", "c", "csharp", "java", "php", "css"].includes(lang);
 
-  const els = {
-    codeInput: document.getElementById("codeInput"),
-    fileInput: document.getElementById("fileInput"),
-    fileTabsBar: document.getElementById("fileTabsBar"),
-    dropZone: document.getElementById("dropZone"),
-    langSelect: document.getElementById("langSelect"),
-    modeSelect: document.getElementById("modeSelect"),
-    themeSelect: document.getElementById("themeSelect"),
-    titleInput: document.getElementById("titleInput"),
-    highlightInput: document.getElementById("highlightInput"),
-    optCopyBtn: document.getElementById("optCopyBtn"),
-    optLangBadge: document.getElementById("optLangBadge"),
-    optLineNumbers: document.getElementById("optLineNumbers"),
-    optWrap: document.getElementById("optWrap"),
-    optIncludeAssets: document.getElementById("optIncludeAssets"),
-    wrapCopyLabel: document.getElementById("wrapCopyLabel"),
-    wrapAssetsLabel: document.getElementById("wrapAssetsLabel"),
-    detectedBadge: document.getElementById("detectedBadge"),
-    safetyBadge: document.getElementById("safetyBadge"),
-    inputStats: document.getElementById("inputStats"),
-    outputStats: document.getElementById("outputStats"),
-    outputModeNote: document.getElementById("outputModeNote"),
-    outputCode: document.getElementById("outputCode"),
-    emptyOutput: document.getElementById("emptyOutput"),
-    previewFrame: document.getElementById("previewFrame"),
-    appPreviewFrame: document.getElementById("appPreviewFrame"),
-    tabHtml: document.getElementById("tabHtml"),
-    tabPreview: document.getElementById("tabPreview"),
-    tabAppPreview: document.getElementById("tabAppPreview"),
-    previewAppBtn: document.getElementById("previewAppBtn"),
-    convertBtn: document.getElementById("convertBtn"),
-    loadSampleBtn: document.getElementById("loadSampleBtn"),
-    addTabBtn: document.getElementById("addTabBtn"),
-    uploadBtn: document.getElementById("uploadBtn"),
-    copyInputBtn: document.getElementById("copyInputBtn"),
-    clearBtn: document.getElementById("clearBtn"),
-    copyOutputBtn: document.getElementById("copyOutputBtn"),
-    downloadBtn: document.getElementById("downloadBtn"),
-    toast: document.getElementById("toast")
-  };
+  while (i < len) {
+    const ch = src[i];
 
-  // Multi-tab state: always at least 1 tab
-  let tabs = [{ id: 1, title: "", lang: "auto", code: "", highlight: "" }];
-  let activeFileTabId = 1;
-  let nextTabId = 2;
-
-  let currentOutput = "";
-  let activeOutputView = "html";
-  let toastTimer = null;
-  let debounceTimer = null;
-
-  function showToast(message, type = "info") {
-    els.toast.textContent = message;
-    els.toast.className = "toast show" + (type === "error" ? " error" : type === "success" ? " success" : "");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      els.toast.classList.remove("show");
-    }, 2400);
-  }
-
-  function escapeHTML(text) {
-    return text.replace(/[&<>"']/g, (ch) => ESCAPE_MAP[ch]);
-  }
-
-  function normalizeNewlines(text) {
-    return text.replace(/\r\n|\r/g, "\n");
-  }
-
-  function parseLineRanges(str) {
-    const set = new Set();
-    if (!str || !str.trim()) return set;
-    const parts = str.split(",");
-    for (const part of parts) {
-      const trimmed = part.trim();
-      if (!trimmed) continue;
-      const rangeMatch = /^(\d+)\s*-\s*(\d+)$/.exec(trimmed);
-      if (rangeMatch) {
-        const start = Math.min(Number(rangeMatch[1]), Number(rangeMatch[2]));
-        const end = Math.max(Number(rangeMatch[1]), Number(rangeMatch[2]));
-        const cappedEnd = Math.min(end, start + 500);
-        for (let i = start; i <= cappedEnd; i++) set.add(i);
-      } else if (/^\d+$/.test(trimmed)) {
-        set.add(Number(trimmed));
+    // HTML / XML comments & tags
+    if (lang === "html" && ch === "<") {
+      if (src.startsWith("<!--", i)) {
+        const end = src.indexOf("-->", i + 4);
+        const sliceEnd = end === -1 ? len : end + 3;
+        push("comment", src.slice(i, sliceEnd));
+        i = sliceEnd;
+        continue;
       }
-    }
-    return set;
-  }
-
-  function detectLanguage(code) {
-    const sample = code.slice(0, 4000).trim();
-    if (!sample) return "plaintext";
-
-    if (/^<\?php\b/i.test(sample)) return "php";
-    if (/^#!\s*\/.*(?:bash|sh|zsh)\b/.test(sample)) return "bash";
-    if (/^<!DOCTYPE\s+html|<html\b|<\/(?:div|span|p|a|script|style|section|main|header|footer)>/i.test(sample)) return "html";
-    if (/^\s*[\[{]/.test(sample)) {
-      try {
-        JSON.parse(code.trim());
-        return "json";
-      } catch (_) {}
-    }
-    if (/^\s*#include\s*[<"]|\busing\s+namespace\s+std\b|\bstd::\w+/.test(sample)) return "cpp";
-    if (/^\s*#include\s*<stdio\.h>|\bprintf\s*\(/.test(sample)) return "c";
-    if (/\bpublic\s+class\s+\w+|\bSystem\.out\.println\s*\(/.test(sample)) return "java";
-    if (/\busing\s+System;|\bConsole\.WriteLine\s*\(/.test(sample)) return "csharp";
-    if (/^\s*(?:from\s+\w+\s+import|def\s+\w+\s*\(|class\s+\w+.*:)/m.test(sample) || (/\bprint\s*\(/.test(sample) && !/;\s*$/m.test(sample))) return "python";
-    if (/\b(?:interface|type)\s+\w+\s*=|\:\s*(?:string|number|boolean|unknown|any)\b/.test(sample)) return "typescript";
-    if (/\b(?:function\s+\w+|const\s+\w+|let\s+\w+|console\.log\s*\(|=>\s*\{)/.test(sample)) return "javascript";
-    if (/^\s*(?:SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM|CREATE\s+TABLE)\b/im.test(sample)) return "sql";
-    if (/^[.#]?[a-zA-Z0-9_-]+\s*\{[^}]*:[^{}]*;\s*\}?/m.test(sample)) return "css";
-    if (/^\s*(?:echo|export|sudo|apt|npm|git|cd|ls)\s+/m.test(sample)) return "bash";
-    if (/^#{1,6}\s+.+/m.test(sample) && /```[\s\S]*```/m.test(sample)) return "markdown";
-
-    return "plaintext";
-  }
-
-  // Lightweight, O(n) single-pass tokenizer
-  function tokenize(code, lang) {
-    const src = normalizeNewlines(code);
-    if (lang === "plaintext") return [{ type: "plain", text: src }];
-
-    const tokens = [];
-    let i = 0;
-    const len = src.length;
-
-    const push = (type, text) => {
-      if (!text) return;
-      const last = tokens[tokens.length - 1];
-      if (last && last.type === type) {
-        last.text += text;
-      } else {
-        tokens.push({ type, text });
-      }
-    };
-
-    const isIdentStart = (ch) => /[a-zA-Z_$]/.test(ch);
-    const isIdentChar = (ch) => /[a-zA-Z0-9_$-]/.test(ch);
-
-    const kwSet = KEYWORDS[lang] || null;
-    const isSql = lang === "sql";
-    const hasHashComment = lang === "python" || lang === "bash" || lang === "yaml" || lang === "php";
-    const hasSlashComment = ["javascript", "typescript", "cpp", "c", "csharp", "java", "php", "css"].includes(lang);
-
-    while (i < len) {
-      const ch = src[i];
-
-      // HTML / XML comments & tags
-      if (lang === "html" && ch === "<") {
-        if (src.startsWith("<!--", i)) {
-          const end = src.indexOf("-->", i + 4);
-          const sliceEnd = end === -1 ? len : end + 3;
-          push("comment", src.slice(i, sliceEnd));
-          i = sliceEnd;
-          continue;
-        }
-        const tagMatch = /^<\/?[a-zA-Z0-9-]+/.exec(src.slice(i, i + 64));
-        if (tagMatch) {
-          push("tag", tagMatch[0]);
-          i += tagMatch[0].length;
-          // Parse attributes until '>'
-          while (i < len && src[i] !== ">") {
-            const c = src[i];
-            if (c === '"' || c === "'") {
-              const q = c;
-              let j = i + 1;
-              while (j < len && src[j] !== q) {
-                if (src[j] === "\\") j++;
-                j++;
-              }
-              push("string", src.slice(i, Math.min(j + 1, len)));
-              i = Math.min(j + 1, len);
-            } else if (/[a-zA-Z0-9_-]/.test(c)) {
-              let j = i + 1;
-              while (j < len && /[a-zA-Z0-9_:-]/.test(src[j])) j++;
-              push("attr", src.slice(i, j));
-              i = j;
-            } else {
-              push("plain", c);
-              i++;
+      const tagMatch = /^<\/?[a-zA-Z0-9-]+/.exec(src.slice(i, i + 64));
+      if (tagMatch) {
+        push("tag", tagMatch[0]);
+        i += tagMatch[0].length;
+        // Parse attributes until '>'
+        while (i < len && src[i] !== ">") {
+          const c = src[i];
+          if (c === '"' || c === "'") {
+            const q = c;
+            let j = i + 1;
+            while (j < len && src[j] !== q) {
+              if (src[j] === "\\") j++;
+              j++;
             }
-          }
-          if (i < len && src[i] === ">") {
-            push("tag", ">");
+            push("string", src.slice(i, Math.min(j + 1, len)));
+            i = Math.min(j + 1, len);
+          } else if (/[a-zA-Z0-9_-]/.test(c)) {
+            let j = i + 1;
+            while (j < len && /[a-zA-Z0-9_:-]/.test(src[j])) j++;
+            push("attr", src.slice(i, j));
+            i = j;
+          } else {
+            push("plain", c);
             i++;
           }
+        }
+        if (i < len && src[i] === ">") {
+          push("tag", ">");
+          i++;
+        }
+        continue;
+      }
+    }
+
+    // C/JS/CSS block comments /* ... */
+    if (hasSlashComment && ch === "/" && src[i + 1] === "*") {
+      const end = src.indexOf("*/", i + 2);
+      const sliceEnd = end === -1 ? len : end + 2;
+      push("comment", src.slice(i, sliceEnd));
+      i = sliceEnd;
+      continue;
+    }
+
+    // C/JS/Java/PHP line comments //
+    if (hasSlashComment && lang !== "css" && ch === "/" && src[i + 1] === "/") {
+      const end = src.indexOf("\n", i + 2);
+      const sliceEnd = end === -1 ? len : end;
+      push("comment", src.slice(i, sliceEnd));
+      i = sliceEnd;
+      continue;
+    }
+
+    // Hash comments (#)
+    if (hasHashComment && ch === "#" && (lang === "python" || lang === "php" || i === 0 || /\s/.test(src[i - 1]))) {
+      const end = src.indexOf("\n", i + 1);
+      const sliceEnd = end === -1 ? len : end;
+      push("comment", src.slice(i, sliceEnd));
+      i = sliceEnd;
+      continue;
+    }
+
+    // SQL -- comments
+    if (isSql && ch === "-" && src[i + 1] === "-") {
+      const end = src.indexOf("\n", i + 2);
+      const sliceEnd = end === -1 ? len : end;
+      push("comment", src.slice(i, sliceEnd));
+      i = sliceEnd;
+      continue;
+    }
+
+    // Python triple quotes
+    if (lang === "python" && (src.startsWith('"""', i) || src.startsWith("'''", i))) {
+      const q = src.slice(i, i + 3);
+      const end = src.indexOf(q, i + 3);
+      const sliceEnd = end === -1 ? len : end + 3;
+      push("string", src.slice(i, sliceEnd));
+      i = sliceEnd;
+      continue;
+    }
+
+    // Strings: ", ', `
+    if (ch === '"' || ch === "'" || (ch === "`" && (lang === "javascript" || lang === "typescript" || lang === "bash" || lang === "markdown"))) {
+      const q = ch;
+      let j = i + 1;
+      while (j < len) {
+        if (src[j] === "\\") {
+          j += 2;
           continue;
         }
-      }
-
-      // C/JS/CSS block comments /* ... */
-      if (hasSlashComment && ch === "/" && src[i + 1] === "*") {
-        const end = src.indexOf("*/", i + 2);
-        const sliceEnd = end === -1 ? len : end + 2;
-        push("comment", src.slice(i, sliceEnd));
-        i = sliceEnd;
-        continue;
-      }
-
-      // C/JS/Java/PHP line comments //
-      if (hasSlashComment && lang !== "css" && ch === "/" && src[i + 1] === "/") {
-        const end = src.indexOf("\n", i + 2);
-        const sliceEnd = end === -1 ? len : end;
-        push("comment", src.slice(i, sliceEnd));
-        i = sliceEnd;
-        continue;
-      }
-
-      // Hash comments (#)
-      if (hasHashComment && ch === "#") {
-        const end = src.indexOf("\n", i + 1);
-        const sliceEnd = end === -1 ? len : end;
-        push("comment", src.slice(i, sliceEnd));
-        i = sliceEnd;
-        continue;
-      }
-
-      // SQL -- comments
-      if (isSql && ch === "-" && src[i + 1] === "-") {
-        const end = src.indexOf("\n", i + 2);
-        const sliceEnd = end === -1 ? len : end;
-        push("comment", src.slice(i, sliceEnd));
-        i = sliceEnd;
-        continue;
-      }
-
-      // Python triple quotes
-      if (lang === "python" && (src.startsWith('"""', i) || src.startsWith("'''", i))) {
-        const q = src.slice(i, i + 3);
-        const end = src.indexOf(q, i + 3);
-        const sliceEnd = end === -1 ? len : end + 3;
-        push("string", src.slice(i, sliceEnd));
-        i = sliceEnd;
-        continue;
-      }
-
-      // Strings: ", ', `
-      if (ch === '"' || ch === "'" || (ch === "`" && (lang === "javascript" || lang === "typescript" || lang === "bash" || lang === "markdown"))) {
-        const q = ch;
-        let j = i + 1;
-        while (j < len) {
-          if (src[j] === "\\") {
-            j += 2;
-            continue;
-          }
-          if (src[j] === q) {
-            j++;
-            break;
-          }
-          if (src[j] === "\n" && q !== "`") break;
+        if (src[j] === q) {
           j++;
+          break;
         }
-        push("string", src.slice(i, j));
-        i = j;
-        continue;
+        if (src[j] === "\n" && q !== "`") break;
+        j++;
       }
-
-      // JSON keys vs strings already handled; CSS properties
-      if (lang === "css" && ch === "#" && /[0-9a-fA-F]/.test(src[i + 1] || "")) {
-        let j = i + 1;
-        while (j < len && /[0-9a-fA-F]/.test(src[j])) j++;
-        push("number", src.slice(i, j));
-        i = j;
-        continue;
-      }
-
-      // Numbers
-      if (/[0-9]/.test(ch) && (i === 0 || !/[a-zA-Z_$]/.test(src[i - 1]))) {
-        let j = i + 1;
-        while (j < len && /[0-9a-fA-FxXbBoO._]/.test(src[j])) j++;
-        if (lang === "css") {
-          while (j < len && /[a-zA-Z%]/.test(src[j])) j++;
-        }
-        push("number", src.slice(i, j));
-        i = j;
-        continue;
-      }
-
-      // Identifiers / Keywords
-      if (isIdentStart(ch)) {
-        let j = i + 1;
-        while (j < len && (lang === "css" ? isIdentChar(src[j]) : /[a-zA-Z0-9_$]/.test(src[j]))) j++;
-        const word = src.slice(i, j);
-        if (lang === "css") {
-          // Check if followed by ':'
-          let k = j;
-          while (k < len && src[k] === " ") k++;
-          push(src[k] === ":" ? "property" : "plain", word);
-        } else if (kwSet && (isSql ? kwSet.has(word.toUpperCase()) : kwSet.has(word))) {
-          push("keyword", word);
-        } else if (BUILTINS.has(word)) {
-          push("builtin", word);
-        } else {
-          push("plain", word);
-        }
-        i = j;
-        continue;
-      }
-
-      // C/C++ preprocessor #include / #define
-      if ((lang === "cpp" || lang === "c") && ch === "#") {
-        let j = i + 1;
-        while (j < len && /[a-zA-Z_]/.test(src[j])) j++;
-        push("keyword", src.slice(i, j));
-        i = j;
-        continue;
-      }
-
-      push("plain", ch);
-      i++;
+      push("string", src.slice(i, j));
+      i = j;
+      continue;
     }
 
-    return tokens;
-  }
+    // JSON keys vs strings already handled; CSS properties
+    if (lang === "css" && ch === "#" && /^#[0-9a-fA-F]{3,8}(?![\w-])/.test(src.slice(i, i + 10))) {
+      let j = i + 1;
+      while (j < len && /[0-9a-fA-F]/.test(src[j])) j++;
+      push("number", src.slice(i, j));
+      i = j;
+      continue;
+    }
 
-  function splitTokensIntoLines(tokens) {
-    const lines = [[]];
-    for (const tok of tokens) {
-      if (!tok.text.includes("\n")) {
-        lines[lines.length - 1].push(tok);
+    // Numbers
+    if (/[0-9]/.test(ch) && (i === 0 || !/[a-zA-Z_$]/.test(src[i - 1]))) {
+      let j = i + 1;
+      while (j < len && /[0-9a-fA-FxXbBoO._]/.test(src[j])) j++;
+      if (lang === "css") {
+        while (j < len && /[a-zA-Z%]/.test(src[j])) j++;
+      }
+      push("number", src.slice(i, j));
+      i = j;
+      continue;
+    }
+
+    // Identifiers / Keywords
+    if (isIdentStart(ch)) {
+      let j = i + 1;
+      while (j < len && (lang === "css" ? isIdentChar(src[j]) : /[a-zA-Z0-9_$]/.test(src[j]))) j++;
+      const word = src.slice(i, j);
+      if (lang === "css") {
+        // Check if followed by ':'
+        let k = j;
+        while (k < len && src[k] === " ") k++;
+        push(src[k] === ":" ? "property" : "plain", word);
+      } else if (kwSet && (isSql ? kwSet.has(word.toUpperCase()) : kwSet.has(word))) {
+        push("keyword", word);
+      } else if (BUILTINS.has(word)) {
+        push("builtin", word);
       } else {
-        const parts = tok.text.split("\n");
-        for (let p = 0; p < parts.length; p++) {
-          if (parts[p]) {
-            lines[lines.length - 1].push({ type: tok.type, text: parts[p] });
-          }
-          if (p < parts.length - 1) {
-            lines.push([]);
-          }
+        push("plain", word);
+      }
+      i = j;
+      continue;
+    }
+
+    // C/C++ preprocessor #include / #define
+    if ((lang === "cpp" || lang === "c") && ch === "#") {
+      let j = i + 1;
+      while (j < len && /[a-zA-Z_]/.test(src[j])) j++;
+      push("keyword", src.slice(i, j));
+      i = j;
+      continue;
+    }
+
+    push("plain", ch);
+    i++;
+  }
+
+  return tokens;
+}
+
+function splitTokensIntoLines(tokens) {
+  const lines = [[]];
+  for (const tok of tokens) {
+    if (!tok.text.includes("\n")) {
+      lines[lines.length - 1].push(tok);
+    } else {
+      const parts = tok.text.split("\n");
+      for (let p = 0; p < parts.length; p++) {
+        if (parts[p]) {
+          lines[lines.length - 1].push({ type: tok.type, text: parts[p] });
+        }
+        if (p < parts.length - 1) {
+          lines.push([]);
         }
       }
     }
-    return lines;
   }
+  return lines;
+}
 
-  function getActiveTab() {
-    return tabs.find((t) => t.id === activeFileTabId) || tabs[0];
+const MONO = 'ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace';
+const UI_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+const CHROME = {
+  dark: { bg: "#1e1e24", head: "#272730", border: "#343440", text: "#e6e8ef", muted: "#8b93a7", gutter: "#191920", chip: "rgba(255,255,255,0.08)", btn: "#2f6fe0", hl: "rgba(79,140,255,0.16)", mark: "#4f8cff" },
+  light: { bg: "#f8f9fb", head: "#eef0f4", border: "#d8dde6", text: "#1f2328", muted: "#59636e", gutter: "#f1f3f7", chip: "rgba(0,0,0,0.06)", btn: "#2563eb", hl: "rgba(37,99,235,0.10)", mark: "#2563eb" }
+};
+
+/* One <span> per line. The newline lives inside the span, so textContent is exactly the source
+   and the code keeps its line breaks even if the host page strips all styling. */
+function renderLines(code, lang, hlSet, theme, inline, numbered) {
+  const lines = splitTokensIntoLines(tokenize(code, lang));
+  const c = CHROME[theme], palette = TOKEN_COLORS[theme];
+  const width = String(lines.length).length;
+  const html = lines.map((tokens, idx) => {
+    const n = idx + 1, hl = hlSet.has(n), eol = idx < lines.length - 1 ? "\n" : "";
+    const body = tokens.map((tok) => {
+      const text = escapeHTML(tok.text);
+      if (tok.type === "plain") return text;
+      if (!inline) return `<span class="v-tok-${tok.type}">${text}</span>`;
+      const extra = tok.type === "keyword" ? "font-weight:600;" : tok.type === "comment" ? "font-style:italic;" : "";
+      return `<span style="color:${palette[tok.type] || palette.plain};${extra}">${text}</span>`;
+    }).join("") + eol;
+    if (!inline) return `<span class="vostan-line${hl ? " vostan-hl" : ""}"${numbered ? ` data-n="${n}"` : ""}>${body}</span>`;
+    const pad = numbered ? `position:relative;padding-left:${width + 2}ch;` : "";
+    const mark = hl ? `background:${c.hl};box-shadow:inset 3px 0 0 ${c.mark};` : "";
+    const num = numbered
+      ? `<span aria-hidden="true" style="position:absolute;left:0;width:${width}ch;text-align:right;color:${hl ? c.mark : c.muted};user-select:none;-webkit-user-select:none;">${n}</span>`
+      : "";
+    return `<span style="display:block;min-height:1.55em;${pad}${mark}">${num}${body}</span>`;
+  }).join("");
+  return { html, count: lines.length, width };
+}
+
+function gutterHtml(count, hlSet, inlineTheme) {
+  const c = inlineTheme && CHROME[inlineTheme];
+  const nums = [];
+  for (let n = 1; n <= count; n++) {
+    const hl = hlSet.has(n);
+    nums.push(c
+      ? `<span style="display:block;${hl ? `color:${c.mark};font-weight:700;` : ""}">${n}</span>`
+      : `<span${hl ? ' class="vostan-hl-ln"' : ""}>${n}</span>`);
   }
+  return c
+    ? `<div aria-hidden="true" style="user-select:none;-webkit-user-select:none;padding:14px 10px 14px 12px;background:${c.gutter};border-right:1px solid ${c.border};color:${c.muted};font-size:13.5px;line-height:1.55;text-align:right;flex-shrink:0;">${nums.join("")}</div>`
+    : `<div class="vostan-gutter" aria-hidden="true">${nums.join("")}</div>`;
+}
 
-  function syncActiveTabFromUI() {
-    const tab = getActiveTab();
-    tab.code = els.codeInput.value;
-    tab.title = els.titleInput.value;
-    tab.lang = els.langSelect.value;
-    tab.highlight = els.highlightInput.value;
-  }
-
-  function loadTabIntoUI(tab) {
-    activeFileTabId = tab.id;
-    els.codeInput.value = tab.code;
-    els.titleInput.value = tab.title;
-    els.langSelect.value = tab.lang;
-    els.highlightInput.value = tab.highlight;
-    renderFileTabsBar();
-    updateInputStats();
-  }
-
-  function renderFileTabsBar() {
-    if (tabs.length <= 1) {
-      els.fileTabsBar.classList.add("hidden");
-      els.fileTabsBar.innerHTML = "";
-      return;
-    }
-    els.fileTabsBar.classList.remove("hidden");
-    els.fileTabsBar.innerHTML = "";
-    tabs.forEach((tab, idx) => {
-      const btn = document.createElement("div");
-      btn.className = "file-tab" + (tab.id === activeFileTabId ? " active" : "");
-      const label = document.createElement("span");
-      label.textContent = tab.title.trim() || `Snippet ${idx + 1}`;
-      btn.appendChild(label);
-
-      const close = document.createElement("button");
-      close.type = "button";
-      close.className = "file-tab-close";
-      close.textContent = "×";
-      close.title = "Remove tab";
-      close.addEventListener("click", (e) => {
-        e.stopPropagation();
-        removeTab(tab.id);
-      });
-      btn.appendChild(close);
-
-      btn.addEventListener("click", () => {
-        syncActiveTabFromUI();
-        loadTabIntoUI(tab);
-      });
-
-      els.fileTabsBar.appendChild(btn);
-    });
-  }
-
-  function removeTab(id) {
-    if (tabs.length <= 1) return;
-    tabs = tabs.filter((t) => t.id !== id);
-    if (activeFileTabId === id) {
-      loadTabIntoUI(tabs[0]);
-    } else {
-      renderFileTabsBar();
-    }
-    generate(false);
-  }
-
-  function resolveLanguage(code, selectedLang) {
-    if (selectedLang && selectedLang !== "auto") return selectedLang;
-    return detectLanguage(code);
-  }
-
-  function updateInputStats() {
-    const val = els.codeInput.value;
-    const lines = val ? normalizeNewlines(val).split("\n").length : 0;
-    els.inputStats.textContent = `${lines.toLocaleString()} line${lines === 1 ? "" : "s"} · ${val.length.toLocaleString()} chars`;
-
-    if (!val.trim()) {
-      els.detectedBadge.textContent = "Waiting for input";
-      els.previewAppBtn.classList.add("hidden");
-      els.tabAppPreview.classList.add("hidden");
-      if (activeOutputView === "app-preview") {
-        switchOutputView("html");
-      }
-      return;
-    }
-
-    const lang = resolveLanguage(val, els.langSelect.value);
-    const label = LANG_LABELS[lang] || lang;
-    els.detectedBadge.textContent = els.langSelect.value === "auto" ? `Detected: ${label}` : label;
-
-    const isHtmlApp = lang === "html";
-    els.previewAppBtn.classList.toggle("hidden", !isHtmlApp);
-    els.tabAppPreview.classList.toggle("hidden", !isHtmlApp);
-    if (!isHtmlApp && activeOutputView === "app-preview") {
-      switchOutputView("html");
-    }
-  }
-
-  function updateOptionStates() {
-    const mode = els.modeSelect.value;
-    const isStrict = mode === "inline-strict";
-    els.wrapCopyLabel.classList.toggle("disabled", isStrict);
-    els.wrapAssetsLabel.classList.toggle("disabled", isStrict);
-    if (isStrict) {
-      els.outputModeNote.textContent = "Inline styles only · Zero <style>/<script>";
-    } else if (mode === "baked-css") {
-      els.outputModeNote.textContent = "Baked tokens · Scoped CSS · Zero external CDN";
-    } else {
-      els.outputModeNote.textContent = "Prism CDN · Scoped CSS · No <body> or .body";
-    }
-  }
-
-  function renderBakedLines(code, lang, hlSet, theme, isInlineStrict) {
-    const tokens = tokenize(code, lang);
-    const lines = splitTokensIntoLines(tokens);
-    const palette = TOKEN_COLORS[theme];
-    const hlBg = theme === "dark" ? "rgba(79, 140, 255, 0.16)" : "rgba(37, 99, 235, 0.10)";
-    const hlBorder = theme === "dark" ? "#4f8cff" : "#2563eb";
-
-    const lineHtmlParts = lines.map((lineTokens, idx) => {
-      const lineNum = idx + 1;
-      const isHl = hlSet.has(lineNum);
-      const inner = lineTokens.map((tok) => {
-        const escaped = escapeHTML(tok.text);
-        if (tok.type === "plain") return escaped;
-        if (isInlineStrict) {
-          const color = palette[tok.type] || palette.plain;
-          const weight = tok.type === "keyword" ? "font-weight:600;" : "";
-          const style = tok.type === "comment" ? "font-style:italic;" : "";
-          return `<span style="color:${color};${weight}${style}">${escaped}</span>`;
-        }
-        return `<span class="v-tok-${tok.type}">${escaped}</span>`;
-      }).join("");
-
-      if (isInlineStrict) {
-        const hlStyle = isHl
-          ? `background:${hlBg};border-left:3px solid ${hlBorder};padding-left:9px;margin-left:-12px;display:block;min-height:1.55em;`
-          : "display:block;min-height:1.55em;";
-        return `<span style="${hlStyle}">${inner}</span>`;
-      }
-      return `<span class="vostan-line${isHl ? " vostan-hl" : ""}">${inner}</span>`;
-    });
-
-    return {
-      lineCount: lines.length,
-      html: lineHtmlParts.join("")
-    };
-  }
-
-  function buildScopedCss(theme, wrapLines) {
-    const isDark = theme === "dark";
-    const p = TOKEN_COLORS[theme];
-    const bgColor = isDark ? "#1e1e24" : "#f8f9fb";
-    const headerBg = isDark ? "#272730" : "#eef0f4";
-    const borderColor = isDark ? "#343440" : "#d8dde6";
-    const textColor = isDark ? "#e6e8ef" : "#1f2328";
-    const mutedColor = isDark ? "#8b93a7" : "#59636e";
-    const gutterBg = isDark ? "#191920" : "#f1f3f7";
-    const btnBg = isDark ? "#3a86ff" : "#2563eb";
-    const btnHover = isDark ? "#2b71e3" : "#1d4ed8";
-    const hlBg = isDark ? "rgba(79, 140, 255, 0.16)" : "rgba(37, 99, 235, 0.10)";
-    const hlBorder = isDark ? "#4f8cff" : "#2563eb";
-
-    const preWrapStyle = wrapLines
-      ? "white-space: pre-wrap; word-break: break-word;"
-      : "white-space: pre; overflow-x: auto;";
-
-    return `<style>
-.vostan-code-wrap {
-  position: relative;
-  margin: 16px 0;
-  border-radius: 8px;
-  border: 1px solid ${borderColor};
-  background: ${bgColor};
-  overflow: hidden;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-}
-.vostan-code-wrap .vostan-code-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
-  background: ${headerBg};
-  border-bottom: 1px solid ${borderColor};
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 12px;
-}
-.vostan-code-wrap .vostan-code-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: ${mutedColor};
-  min-width: 0;
-}
-.vostan-code-wrap .vostan-code-title {
-  color: ${textColor};
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vostan-code-wrap .vostan-lang-tag {
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: ${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)"};
-  color: ${mutedColor};
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-.vostan-code-wrap .vostan-tab-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  overflow-x: auto;
-}
-.vostan-code-wrap .vostan-tab-btn {
-  background: transparent;
-  color: ${mutedColor};
-  border: 1px solid transparent;
-  padding: 4px 10px;
-  border-radius: 5px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.vostan-code-wrap .vostan-tab-btn.vostan-active {
-  background: ${bgColor};
-  color: ${textColor};
-  border-color: ${borderColor};
-}
-.vostan-code-wrap .vostan-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-.vostan-code-wrap .vostan-view-switch {
-  display: inline-flex;
-  align-items: center;
-  background: ${isDark ? "#181a22" : "#e3e7f0"};
-  border: 1px solid ${borderColor};
-  border-radius: 6px;
-  padding: 2px;
-  gap: 2px;
-}
-.vostan-code-wrap .vostan-view-btn {
-  background: transparent;
-  color: ${mutedColor};
-  border: none;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-.vostan-code-wrap .vostan-view-btn:hover {
-  color: ${textColor};
-}
-.vostan-code-wrap .vostan-view-btn.vostan-view-active {
-  background: ${btnBg};
-  color: #ffffff;
-}
-.vostan-code-wrap .vostan-copy-btn {
-  background: ${btnBg};
-  color: #ffffff;
-  border: none;
-  padding: 5px 11px;
-  border-radius: 5px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.vostan-code-wrap .vostan-copy-btn:hover {
-  background: ${btnHover};
-}
-.vostan-code-wrap .vostan-code-body {
-  display: flex;
-  align-items: stretch;
-  overflow-x: auto;
-}
-.vostan-code-wrap .vostan-preview-box {
-  width: 100%;
-  background: #ffffff;
-}
-.vostan-code-wrap .vostan-preview-frame {
-  display: block;
-  width: 100%;
-  height: 650px;
-  min-height: 550px;
-  border: none;
-  background: #ffffff;
-}
-.vostan-code-wrap .vostan-panel-hidden {
-  display: none !important;
-}
-.vostan-code-wrap .vostan-gutter {
-  user-select: none;
-  -webkit-user-select: none;
-  padding: 14px 10px 14px 12px;
-  background: ${gutterBg};
-  border-right: 1px solid ${borderColor};
-  color: ${mutedColor};
-  font-size: 13.5px;
-  line-height: 1.55;
-  text-align: right;
-  flex-shrink: 0;
-}
-.vostan-code-wrap .vostan-gutter span {
-  display: block;
-}
-.vostan-code-wrap .vostan-gutter span.vostan-hl-ln {
-  color: ${hlBorder};
-  font-weight: 700;
-}
-.vostan-code-wrap pre {
-  margin: 0;
-  padding: 14px 16px;
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  color: ${textColor};
-  font-size: 13.5px;
-  line-height: 1.55;
-  ${preWrapStyle}
-}
-.vostan-code-wrap code {
-  font-family: inherit;
-  background: transparent;
-  padding: 0;
-}
-.vostan-code-wrap .vostan-line {
-  display: block;
-  min-height: 1.55em;
-}
-.vostan-code-wrap .vostan-line.vostan-hl {
-  background: ${hlBg};
-  border-left: 3px solid ${hlBorder};
-  padding-left: 13px;
-  margin-left: -16px;
-  padding-right: 16px;
-  margin-right: -16px;
-}
-.vostan-code-wrap .v-tok-comment { color: ${p.comment}; font-style: italic; }
-.vostan-code-wrap .v-tok-string { color: ${p.string}; }
-.vostan-code-wrap .v-tok-number { color: ${p.number}; }
-.vostan-code-wrap .v-tok-keyword { color: ${p.keyword}; font-weight: 600; }
-.vostan-code-wrap .v-tok-builtin { color: ${p.builtin}; }
-.vostan-code-wrap .v-tok-tag { color: ${p.tag}; }
-.vostan-code-wrap .v-tok-attr { color: ${p.attr}; }
-.vostan-code-wrap .v-tok-property { color: ${p.property}; }
+function buildScopedCss() {
+  const vars = (theme) => {
+    const c = CHROME[theme], p = TOKEN_COLORS[theme];
+    return `.vostan-code-wrap.vostan-${theme}{` +
+      Object.keys(c).map((k) => `--vc-${k}:${c[k]};`).join("") +
+      Object.keys(p).map((k) => `--vt-${k}:${p[k]};`).join("") + "}";
+  };
+  const tokens = ["comment", "string", "number", "keyword", "builtin", "tag", "attr", "property"]
+    .map((t) => `.vostan-code-wrap .v-tok-${t}{color:var(--vt-${t});${t === "comment" ? "font-style:italic;" : t === "keyword" ? "font-weight:600;" : ""}}`).join("\n");
+  const w = ".vostan-code-wrap";
+  return `<style>
+${vars("dark")}
+${vars("light")}
+${w}{position:relative;margin:16px 0;border-radius:8px;border:1px solid var(--vc-border);background:var(--vc-bg);overflow:hidden;font-family:${MONO};text-align:left}
+${w} .vostan-code-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--vc-head);border-bottom:1px solid var(--vc-border);font-family:${UI_FONT};font-size:12px}
+${w} .vostan-code-meta{display:flex;align-items:center;gap:8px;color:var(--vc-muted);min-width:0}
+${w} .vostan-code-title{color:var(--vc-text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${w} .vostan-lang-tag{padding:2px 7px;border-radius:4px;background:var(--vc-chip);color:var(--vc-muted);font-size:11px;font-weight:600;text-transform:uppercase}
+${w} .vostan-tab-bar{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+${w} .vostan-tab-btn{background:transparent;color:var(--vc-muted);border:1px solid transparent;padding:4px 10px;border-radius:5px;font-size:12px;cursor:pointer;white-space:nowrap}
+${w} .vostan-tab-btn.vostan-active{background:var(--vc-bg);color:var(--vc-text);border-color:var(--vc-border)}
+${w} .vostan-header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+${w} .vostan-view-switch{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--vc-border);border-radius:6px}
+${w} .vostan-view-btn{background:transparent;color:var(--vc-muted);border:none;padding:4px 10px;border-radius:4px;font-size:12px;cursor:pointer}
+${w} .vostan-view-btn.vostan-view-active,${w} .vostan-copy-btn{background:var(--vc-btn);color:#fff}
+${w} .vostan-copy-btn{border:none;padding:5px 11px;border-radius:5px;font-size:12px;font-weight:500;cursor:pointer}
+${w} .vostan-code-body{display:flex;align-items:stretch}
+${w} .vostan-preview-frame{display:block;width:100%;height:650px;border:none;background:#fff}
+${w} .vostan-panel-hidden{display:none !important}
+${w} .vostan-gutter{user-select:none;-webkit-user-select:none;padding:14px 10px 14px 12px;background:var(--vc-gutter);border-right:1px solid var(--vc-border);color:var(--vc-muted);font-size:13.5px;line-height:1.55;text-align:right;flex-shrink:0}
+${w} .vostan-gutter span{display:block}
+${w} .vostan-gutter span.vostan-hl-ln{color:var(--vc-mark);font-weight:700}
+${w} pre{margin:0;padding:14px 16px;flex:1;min-width:0;overflow-x:auto;background:transparent;color:var(--vc-text);font-size:13.5px;line-height:1.55;white-space:pre}
+${w} code{display:block;width:max-content;min-width:100%;font-family:inherit;font-size:inherit;background:transparent;color:inherit;padding:0;white-space:inherit}
+${w}.vostan-wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
+${w}.vostan-wrap code{width:auto}
+${w} .vostan-line{display:block;min-height:1.55em}
+${w} .vostan-line.vostan-hl{background:var(--vc-hl);box-shadow:inset 3px 0 0 var(--vc-mark)}
+${w} .vostan-line[data-n]{position:relative;padding-left:5ch}
+${w} .vostan-line[data-n]::before{content:attr(data-n);position:absolute;left:0;width:3.5ch;text-align:right;color:var(--vc-muted);user-select:none;-webkit-user-select:none}
+${tokens}
 </style>`;
-  }
+}
 
-  function buildBlockScript(includeCopy, isMultiTab, includePreview) {
-    if (!includeCopy && !isMultiTab && !includePreview) return "";
-    const parts = [];
-    if (includeCopy) {
-      parts.push(`function vostanCopyCode(btn) {
-  var wrap = btn.closest(".vostan-code-wrap");
-  if (!wrap) return;
+/* Every function is always shipped: later blocks on the same page (without CSS/JS) rely on them. */
+function buildScript() {
+  return `<script>
+function vostanActiveCode(wrap) {
   var idx = Number(wrap.getAttribute("data-active-idx") || 0);
-  var panels = wrap.querySelectorAll(".vostan-code-body");
-  var codeEl = panels[idx] ? panels[idx].querySelector("code") : wrap.querySelector("code");
-  if (!codeEl) return;
-  var lineEls = codeEl.querySelectorAll(".vostan-line");
-  var text = lineEls.length
-    ? Array.prototype.map.call(lineEls, function (el) { return el.textContent; }).join("\\n")
-    : codeEl.textContent;
-  function markCopied() {
-    var orig = btn.textContent;
+  return wrap.querySelectorAll(".vostan-code-body")[idx].querySelector("code").textContent;
+}
+function vostanCopyCode(btn) {
+  var text = vostanActiveCode(btn.closest(".vostan-code-wrap"));
+  function done() {
     btn.textContent = "Copied!";
-    setTimeout(function () { btn.textContent = orig; }, 1600);
+    setTimeout(function () { btn.textContent = "Copy"; }, 1600);
   }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
-  } else {
-    fallbackCopy();
-  }
-  function fallbackCopy() {
+  function fallback() {
     var ta = document.createElement("textarea");
     ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
+    ta.style.cssText = "position:fixed;opacity:0";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); markCopied(); } catch (e) {}
+    if (document.execCommand("copy")) done();
     document.body.removeChild(ta);
   }
-}`);
-    }
-    if (includePreview) {
-      parts.push(`function vostanSetView(btn, mode) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+function vostanSetView(btn, mode) {
   var wrap = btn.closest(".vostan-code-wrap");
-  if (!wrap) return;
   var box = wrap.querySelector(".vostan-preview-box");
-  var panels = wrap.querySelectorAll(".vostan-code-body");
-  var idx = Number(wrap.getAttribute("data-active-idx") || 0);
-  var viewBtns = wrap.querySelectorAll(".vostan-view-btn");
-  for (var b = 0; b < viewBtns.length; b++) {
-    viewBtns[b].classList.toggle("vostan-view-active", viewBtns[b] === btn);
-  }
   if (!box) return;
+  var idx = Number(wrap.getAttribute("data-active-idx") || 0);
+  var buttons = wrap.querySelectorAll(".vostan-view-btn");
+  for (var b = 0; b < buttons.length; b++) buttons[b].classList.toggle("vostan-view-active", b === (mode === "preview" ? 1 : 0));
+  box.innerHTML = "";
   if (mode === "preview") {
-    var codeEl = panels[idx] ? panels[idx].querySelector("code") : wrap.querySelector("code");
-    if (!codeEl) return;
-    var lineEls = codeEl.querySelectorAll(".vostan-line");
-    var html = lineEls.length
-      ? Array.prototype.map.call(lineEls, function (el) { return el.textContent; }).join("\\n")
-      : codeEl.textContent;
-    box.innerHTML = "";
     var frame = document.createElement("iframe");
     frame.className = "vostan-preview-frame";
     frame.setAttribute("sandbox", "allow-scripts");
     frame.setAttribute("title", "HTML Preview");
-    frame.style.cssText = "display:block;width:100%;height:650px;min-height:550px;border:none;background:#ffffff;";
-    frame.srcdoc = html;
+    frame.style.cssText = "display:block;width:100%;height:650px;border:none;background:#fff";
+    frame.srcdoc = vostanActiveCode(wrap);
     box.appendChild(frame);
-    for (var i = 0; i < panels.length; i++) panels[i].classList.add("vostan-panel-hidden");
-    box.classList.remove("vostan-panel-hidden");
-  } else {
-    box.classList.add("vostan-panel-hidden");
-    box.innerHTML = "";
-    for (var j = 0; j < panels.length; j++) {
-      panels[j].classList.toggle("vostan-panel-hidden", j !== idx);
-    }
   }
-}`);
-    }
-    if (isMultiTab) {
-      parts.push(`function vostanSwitchTab(btn, idx) {
-  var wrap = btn.closest(".vostan-code-wrap");
-  if (!wrap) return;
-  wrap.setAttribute("data-active-idx", String(idx));
-  var box = wrap.querySelector(".vostan-preview-box");
-  if (box) {
-    box.classList.add("vostan-panel-hidden");
-    box.innerHTML = "";
-  }
-  var viewBtns = wrap.querySelectorAll(".vostan-view-btn");
-  if (viewBtns.length >= 2) {
-    viewBtns[0].classList.add("vostan-view-active");
-    viewBtns[1].classList.remove("vostan-view-active");
-  }
-  var btns = wrap.querySelectorAll(".vostan-tab-btn");
+  box.classList.toggle("vostan-panel-hidden", mode !== "preview");
   var panels = wrap.querySelectorAll(".vostan-code-body");
-  for (var i = 0; i < btns.length; i++) {
-    btns[i].classList.toggle("vostan-active", i === idx);
+  for (var i = 0; i < panels.length; i++) panels[i].classList.toggle("vostan-panel-hidden", mode === "preview" || i !== idx);
+}
+function vostanSwitchTab(btn, idx) {
+  var wrap = btn.closest(".vostan-code-wrap");
+  wrap.setAttribute("data-active-idx", String(idx));
+  var tabs = wrap.querySelectorAll(".vostan-tab-btn");
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("vostan-active", i === idx);
+  var panels = wrap.querySelectorAll(".vostan-code-body");
+  for (var j = 0; j < panels.length; j++) panels[j].classList.toggle("vostan-panel-hidden", j !== idx);
+  var sw = wrap.querySelector(".vostan-view-switch");
+  if (sw) {
+    sw.classList.toggle("vostan-panel-hidden", panels[idx].getAttribute("data-lang") !== "html");
+    vostanSetView(btn, "code");
   }
-  for (var j = 0; j < panels.length; j++) {
-    panels[j].classList.toggle("vostan-panel-hidden", j !== idx);
-  }
-}`);
-    }
-    return `\n<script>\n${parts.join("\n")}\n<\/script>`;
-  }
+}
+<\/script>`;
+}
 
-  function buildStrictInlineSnippet(nonEmptyTabs, theme, showLang, showLineNumbers, wrapLines) {
-    const isDark = theme === "dark";
-    const bgColor = isDark ? "#1e1e24" : "#f8f9fb";
-    const headerBg = isDark ? "#272730" : "#eef0f4";
-    const borderColor = isDark ? "#343440" : "#d8dde6";
-    const textColor = isDark ? "#e6e8ef" : "#1f2328";
-    const mutedColor = isDark ? "#8b93a7" : "#59636e";
-    const gutterBg = isDark ? "#191920" : "#f1f3f7";
-    const hlBorder = isDark ? "#4f8cff" : "#2563eb";
-    const preWrapStyle = wrapLines
-      ? "white-space:pre-wrap;word-break:break-word;"
-      : "white-space:pre;overflow-x:auto;";
-
-    return nonEmptyTabs.map((tab, idx) => {
-      const lang = resolveLanguage(tab.code, tab.lang);
-      const langLabel = LANG_LABELS[lang] || lang;
-      const hlSet = parseLineRanges(tab.highlight);
-      const rendered = renderBakedLines(tab.code, lang, hlSet, theme, true);
-      const title = tab.title.trim() || (nonEmptyTabs.length > 1 ? `File ${idx + 1}` : "");
-
-      const headerHtml = (title || showLang)
-        ? `\n  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:${headerBg};border-bottom:1px solid ${borderColor};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:12px;">
-    <div style="display:flex;align-items:center;gap:8px;color:${mutedColor};">
-      ${title ? `<span style="color:${textColor};font-weight:600;">${escapeHTML(title)}</span>` : ""}
-      ${showLang ? `<span style="padding:2px 7px;border-radius:4px;background:${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)"};color:${mutedColor};font-size:11px;font-weight:600;text-transform:uppercase;">${escapeHTML(langLabel)}</span>` : ""}
-    </div>
-  </div>`
-        : "";
-
-      let gutterHtml = "";
-      if (showLineNumbers) {
-        const nums = [];
-        for (let n = 1; n <= rendered.lineCount; n++) {
-          const style = hlSet.has(n) ? `display:block;color:${hlBorder};font-weight:700;` : "display:block;";
-          nums.push(`<span style="${style}">${n}</span>`);
-        }
-        gutterHtml = `\n    <div aria-hidden="true" style="user-select:none;-webkit-user-select:none;padding:14px 10px 14px 12px;background:${gutterBg};border-right:1px solid ${borderColor};color:${mutedColor};font-size:13.5px;line-height:1.55;text-align:right;flex-shrink:0;">${nums.join("")}</div>`;
-      }
-
-      return `<div style="margin:16px 0;border-radius:8px;border:1px solid ${borderColor};background:${bgColor};overflow:hidden;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;">${headerHtml}
-  <div style="display:flex;align-items:stretch;overflow-x:auto;">${gutterHtml}
-    <pre style="margin:0;padding:14px 16px;flex:1;min-width:0;background:transparent;color:${textColor};font-size:13.5px;line-height:1.55;${preWrapStyle}"><code style="font-family:inherit;background:transparent;padding:0;">${rendered.html}</code></pre>
+function buildStrictSnippet(files, o) {
+  const c = CHROME[o.theme];
+  const wrapStyle = o.wrap ? "white-space:pre-wrap;overflow-wrap:anywhere;" : "white-space:pre;overflow-x:auto;";
+  return files.map((file, idx) => {
+    const lang = resolveLanguage(file.code, file.lang);
+    const hlSet = parseLineRanges(file.highlight);
+    const inlineNumbers = o.lineNumbers && o.wrap;
+    const r = renderLines(file.code, lang, hlSet, o.theme, true, inlineNumbers);
+    const title = file.title.trim() || (files.length > 1 ? `File ${idx + 1}` : "");
+    const head = title || o.langBadge
+      ? `\n  <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:${c.head};border-bottom:1px solid ${c.border};font-family:${UI_FONT};font-size:12px;">` +
+        (title ? `<span style="color:${c.text};font-weight:600;">${escapeHTML(title)}</span>` : "") +
+        (o.langBadge ? `<span style="padding:2px 7px;border-radius:4px;background:${c.chip};color:${c.muted};font-size:11px;font-weight:600;text-transform:uppercase;">${escapeHTML(LANG_LABELS[lang] || lang)}</span>` : "") +
+        `</div>`
+      : "";
+    const gutter = o.lineNumbers && !o.wrap ? "\n    " + gutterHtml(r.count, hlSet, o.theme) : "";
+    return `<div style="margin:16px 0;border-radius:8px;border:1px solid ${c.border};background:${c.bg};overflow:hidden;text-align:left;font-family:${MONO};">${head}
+  <div style="display:flex;align-items:stretch;">${gutter}
+    <pre style="margin:0;padding:14px 16px;flex:1;min-width:0;background:transparent;color:${c.text};font-size:13.5px;line-height:1.55;${wrapStyle}"><code style="display:block;font-family:inherit;background:transparent;padding:0;${o.wrap ? "" : "width:max-content;min-width:100%;"}">${r.html}</code></pre>
   </div>
 </div>`;
-    }).join("\n");
-  }
+  }).join("\n");
+}
 
-  function buildVostanSnippet(nonEmptyTabs) {
-    const mode = els.modeSelect.value;
-    const theme = els.themeSelect.value;
-    const includeCopy = els.optCopyBtn.checked;
-    const showLang = els.optLangBadge.checked;
-    const showLineNumbers = els.optLineNumbers.checked;
-    const wrapLines = els.optWrap.checked;
-    const includeAssets = els.optIncludeAssets.checked;
+/* files: [{code, title, lang, highlight}]; o: {mode, theme, copyBtn, langBadge, lineNumbers, wrap, includeAssets} */
+function buildSnippet(files, o) {
+  const list = files.filter((f) => f.code.trim());
+  if (!list.length) return "";
+  if (o.mode === "inline-strict") return buildStrictSnippet(list, o);
 
-    if (mode === "inline-strict") {
-      return buildStrictInlineSnippet(nonEmptyTabs, theme, showLang, showLineNumbers, wrapLines);
-    }
+  const prism = o.mode === "prism";
+  const multi = list.length > 1;
+  const langs = list.map((f) => resolveLanguage(f.code, f.lang));
+  const hasHtml = langs.includes("html");
 
-    const isMultiTab = nonEmptyTabs.length > 1;
-    const firstTab = nonEmptyTabs[0];
-    const firstLang = resolveLanguage(firstTab.code, firstTab.lang);
-    const firstLangLabel = LANG_LABELS[firstLang] || firstLang;
-    const firstTitle = firstTab.title.trim();
-    const includePreview = nonEmptyTabs.some((t) => resolveLanguage(t.code, t.lang) === "html");
-
-    const viewSwitchHtml = includePreview
-      ? `\n      <div class="vostan-view-switch">
+  const viewSwitch = hasHtml
+    ? `\n      <div class="vostan-view-switch${langs[0] === "html" ? "" : " vostan-panel-hidden"}">
         <button type="button" class="vostan-view-btn vostan-view-active" onclick="vostanSetView(this, 'code')">Code</button>
         <button type="button" class="vostan-view-btn" onclick="vostanSetView(this, 'preview')">Preview</button>
-      </div>`
-      : "";
+      </div>` : "";
+  const copy = o.copyBtn ? `\n      <button type="button" class="vostan-copy-btn" onclick="vostanCopyCode(this)">Copy</button>` : "";
+  const actions = viewSwitch || copy ? `\n    <div class="vostan-header-actions">${viewSwitch}${copy}\n    </div>` : "";
 
-    const actionButtons = (includePreview || includeCopy)
-      ? `\n    <div class="vostan-header-actions">${viewSwitchHtml}${includeCopy ? `\n      <button type="button" class="vostan-copy-btn" onclick="vostanCopyCode(this)">Copy</button>` : ""}
-    </div>`
-      : "";
-
-    let headerHtml = "";
-    if (isMultiTab) {
-      const tabButtons = nonEmptyTabs.map((t, idx) => {
-        const label = t.title.trim() || `File ${idx + 1}`;
-        return `<button type="button" class="vostan-tab-btn${idx === 0 ? " vostan-active" : ""}" onclick="vostanSwitchTab(this, ${idx})">${escapeHTML(label)}</button>`;
-      }).join("");
-      headerHtml = `\n  <div class="vostan-code-header">
-    <div class="vostan-tab-bar">${tabButtons}</div>${actionButtons}
-  </div>`;
-    } else if (firstTitle || showLang || includeCopy || includePreview) {
-      headerHtml = `\n  <div class="vostan-code-header">
-    <div class="vostan-code-meta">${firstTitle ? `\n      <span class="vostan-code-title">${escapeHTML(firstTitle)}</span>` : ""}${showLang ? `\n      <span class="vostan-lang-tag">${escapeHTML(firstLangLabel)}</span>` : ""}
-    </div>${actionButtons}
-  </div>`;
+  let header = "";
+  if (multi) {
+    const buttons = list.map((f, i) =>
+      `<button type="button" class="vostan-tab-btn${i === 0 ? " vostan-active" : ""}" onclick="vostanSwitchTab(this, ${i})">${escapeHTML(f.title.trim() || `File ${i + 1}`)}</button>`).join("");
+    header = `\n  <div class="vostan-code-header">\n    <div class="vostan-tab-bar">${buttons}</div>${actions}\n  </div>`;
+  } else {
+    const title = list[0].title.trim();
+    if (title || o.langBadge || actions) {
+      header = `\n  <div class="vostan-code-header">\n    <div class="vostan-code-meta">` +
+        (title ? `\n      <span class="vostan-code-title">${escapeHTML(title)}</span>` : "") +
+        (o.langBadge ? `\n      <span class="vostan-lang-tag">${escapeHTML(LANG_LABELS[langs[0]] || langs[0])}</span>` : "") +
+        `\n    </div>${actions}\n  </div>`;
     }
-
-    const panelsHtml = nonEmptyTabs.map((tab, idx) => {
-      const lang = resolveLanguage(tab.code, tab.lang);
-      const prismLang = lang === "plaintext" ? "none" : lang;
-      const hlSet = parseLineRanges(tab.highlight);
-      const hiddenClass = idx > 0 ? " vostan-panel-hidden" : "";
-
-      let codeInnerHtml;
-      let lineCount;
-      if (mode === "prism") {
-        const norm = normalizeNewlines(tab.code);
-        const rawLines = norm.split("\n");
-        lineCount = rawLines.length;
-        codeInnerHtml = escapeHTML(norm);
-      } else {
-        const rendered = renderBakedLines(tab.code, lang, hlSet, theme, false);
-        lineCount = rendered.lineCount;
-        codeInnerHtml = rendered.html;
-      }
-
-      let gutterHtml = "";
-      if (showLineNumbers) {
-        const nums = [];
-        for (let n = 1; n <= lineCount; n++) {
-          nums.push(`<span${hlSet.has(n) ? ' class="vostan-hl-ln"' : ""}>${n}</span>`);
-        }
-        gutterHtml = `\n    <div class="vostan-gutter" aria-hidden="true">${nums.join("")}</div>`;
-      }
-
-      return `\n  <div class="vostan-code-body${hiddenClass}">${gutterHtml}
-    <pre><code class="language-${prismLang}">${codeInnerHtml}</code></pre>
-  </div>`;
-    }).join("");
-
-    const previewFrameHtml = includePreview
-      ? `\n  <div class="vostan-preview-box vostan-panel-hidden"></div>`
-      : "";
-
-    const wrapMarkup = `<div class="vostan-code-wrap" data-active-idx="0">${headerHtml}${panelsHtml}${previewFrameHtml}\n</div>`;
-
-    if (!includeAssets) {
-      return wrapMarkup;
-    }
-
-    const styleBlock = buildScopedCss(theme, wrapLines);
-    const scriptBlock = buildBlockScript(includeCopy, isMultiTab, includePreview);
-
-    if (mode === "prism") {
-      const prismThemeHref = theme === "dark"
-        ? "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
-        : "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css";
-
-      return `<link rel="stylesheet" href="${prismThemeHref}" />
-${styleBlock}
-${wrapMarkup}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"><\/script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"><\/script>${scriptBlock}`;
-    }
-
-    return `${styleBlock}\n${wrapMarkup}${scriptBlock}`;
   }
 
-  function validateVostanSafety(html, mode) {
-    const hasForbiddenTag = /<!DOCTYPE|<\/?(?:html|head|body)\b/i.test(html);
-    const hasBodySelector = /(?:^|[\s,{])\.?body\s*\{/im.test(html);
-    if (hasForbiddenTag || hasBodySelector) return false;
-    if (mode === "inline-strict") {
-      if (/<(?:style|script|link)\b/i.test(html)) return false;
-    }
-    return true;
-  }
-
-  function renderPreview(snippet) {
-    const isDark = els.themeSelect.value === "dark";
-    const includeAssets = els.optIncludeAssets.checked;
-    const mode = els.modeSelect.value;
-
-    // If user unchecked "Include CSS/JS assets" for a 2nd+ block, still preview it with styles in the iframe
-    const previewBody = (!includeAssets && mode !== "inline-strict")
-      ? buildScopedCss(els.themeSelect.value, els.optWrap.checked) + "\n" + snippet + buildBlockScript(els.optCopyBtn.checked, tabs.filter((t) => t.code.trim()).length > 1)
-      : snippet;
-
-    const previewDoc = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<style>
-  html { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 16px; background: ${isDark ? "#121318" : "#ffffff"}; margin: 0; }
-</style>
-</head>
-<body>
-${previewBody}
-</body>
-</html>`;
-    els.previewFrame.srcdoc = previewDoc;
-  }
-
-  function generate(showEmptyError = false) {
-    syncActiveTabFromUI();
-    updateInputStats();
-    updateOptionStates();
-
-    const nonEmptyTabs = tabs.filter((t) => t.code.trim());
-    if (nonEmptyTabs.length === 0) {
-      currentOutput = "";
-      els.outputCode.textContent = "";
-      els.outputCode.classList.add("hidden");
-      els.previewFrame.classList.add("hidden");
-      els.appPreviewFrame.classList.add("hidden");
-      els.emptyOutput.classList.remove("hidden");
-      els.safetyBadge.classList.add("hidden");
-      els.outputStats.textContent = "0 chars";
-      if (showEmptyError) {
-        showToast("Please enter or upload some code first.", "error");
-      }
-      return;
-    }
-
-    currentOutput = buildVostanSnippet(nonEmptyTabs);
-    els.outputCode.textContent = currentOutput;
-    els.emptyOutput.classList.add("hidden");
-    els.outputStats.textContent = `${currentOutput.length.toLocaleString()} chars`;
-
-    const isSafe = validateVostanSafety(currentOutput, els.modeSelect.value);
-    els.safetyBadge.classList.remove("hidden");
-    if (isSafe) {
-      els.safetyBadge.textContent = els.modeSelect.value === "inline-strict" ? "✓ Strict Vostan Safe" : "✓ Vostan Safe";
-      els.safetyBadge.className = "badge badge-safe";
+  const panels = list.map((file, i) => {
+    const lang = langs[i];
+    const hlSet = parseLineRanges(file.highlight);
+    let inner, count, gutter = "";
+    if (prism) {
+      const src = normalizeNewlines(file.code);
+      inner = escapeHTML(src);
+      count = src.split("\n").length;
     } else {
-      els.safetyBadge.textContent = "⚠ Unsafe Tag Detected";
-      els.safetyBadge.className = "badge badge-warn";
+      const r = renderLines(file.code, lang, hlSet, o.theme, false, o.lineNumbers && o.wrap);
+      inner = r.html;
+      count = r.count;
     }
+    // A side gutter cannot stay aligned with wrapped lines, so wrapped blocks number each line instead.
+    if (o.lineNumbers && !o.wrap) gutter = "\n    " + gutterHtml(count, hlSet, null);
+    const cls = prism ? ` class="language-${lang === "plaintext" ? "none" : lang}"` : "";
+    return `\n  <div class="vostan-code-body${i ? " vostan-panel-hidden" : ""}" data-lang="${escapeHTML(lang)}">${gutter}\n    <pre><code${cls}>${inner}</code></pre>\n  </div>`;
+  }).join("");
 
-    if (activeOutputView === "html") {
-      els.outputCode.classList.remove("hidden");
-      els.previewFrame.classList.add("hidden");
-      els.appPreviewFrame.classList.add("hidden");
-    } else if (activeOutputView === "preview") {
-      els.outputCode.classList.add("hidden");
-      els.appPreviewFrame.classList.add("hidden");
-      els.previewFrame.classList.remove("hidden");
-      renderPreview(currentOutput);
-    } else {
-      els.outputCode.classList.add("hidden");
-      els.previewFrame.classList.add("hidden");
-      els.appPreviewFrame.classList.remove("hidden");
-      els.appPreviewFrame.srcdoc = els.codeInput.value;
-    }
+  const preview = hasHtml ? `\n  <div class="vostan-preview-box vostan-panel-hidden"></div>` : "";
+  const markup = `<div class="vostan-code-wrap vostan-${o.theme}${o.wrap ? " vostan-wrap" : ""}" data-active-idx="0">${header}${panels}${preview}\n</div>`;
+  if (!o.includeAssets) return markup;
+  if (!prism) return `${buildScopedCss()}\n${markup}\n${buildScript()}`;
+
+  const cdn = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0";
+  return `<link rel="stylesheet" href="${cdn}/themes/${o.theme === "dark" ? "prism-tomorrow" : "prism"}.min.css">
+${buildScopedCss()}
+${markup}
+<script src="${cdn}/components/prism-core.min.js"><\/script>
+<script src="${cdn}/plugins/autoloader/prism-autoloader.min.js"><\/script>
+${buildScript()}`;
+}
+
+/* Code text is HTML-escaped, so only real markup can match; "body {" is checked in <style> only. */
+function validateSnippet(html, mode) {
+  if (/<!DOCTYPE|<\/?(?:html|head|body)\b/i.test(html.replace(/<script>[\s\S]*?<\/script>/g, ""))) return false;
+  const css = (html.match(/<style>[\s\S]*?<\/style>/g) || []).join("");
+  if (/(?:^|[\s,{}>])\.?body\b[^{}]*\{/i.test(css.replace(/<style>/g, " "))) return false;
+  return !(mode === "inline-strict" && /<(?:style|script|link)\b/i.test(html));
+}
+</script>
+<script>
+(function () {
+"use strict";
+/* ---- shared UI helpers ---- */
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v === null ? fallback : v; } catch (_) { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} }
+};
+let toastTimer;
+function toast(message, type, action) {
+  const box = $("toast");
+  box.textContent = message;
+  box.className = "toast show" + (type === "error" ? " error" : "");
+  if (action) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = action.label;
+    b.addEventListener("click", () => { box.classList.remove("show"); action.run(); });
+    box.appendChild(b);
   }
-
-  function scheduleGenerate() {
-    syncActiveTabFromUI();
-    updateInputStats();
-    renderFileTabsBar();
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      generate(false);
-    }, 180);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove("show"), action ? 6000 : 2400);
+}
+async function copyText(text, message) {
+  if (!text) return toast("Nothing to copy yet.", "error");
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(message);
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    toast(ok ? message : "Copy failed — select the code and copy it manually.", ok ? "" : "error");
   }
-
-  function savePrefs() {
-    try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({
-        mode: els.modeSelect.value,
-        theme: els.themeSelect.value,
-        copyBtn: els.optCopyBtn.checked,
-        langBadge: els.optLangBadge.checked,
-        lineNumbers: els.optLineNumbers.checked,
-        wrap: els.optWrap.checked,
-        includeAssets: els.optIncludeAssets.checked
-      }));
-    } catch (_) {}
+}
+function downloadHtml(text, name) {
+  if (!text) return toast("Nothing to download yet.", "error");
+  // Keep non-Latin letters (e.g. Armenian); only strip characters file systems reject.
+  const safe = (name || "").replace(/\.html?$/i, "").replace(/[\\/:*?"<>|\x00-\x1f\s]+/g, "-") || "vostan-snippet";
+  const url = URL.createObjectURL(new Blob([text], { type: "text/html;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = safe + ".html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("Downloaded " + safe + ".html");
+}
+/* Insert through the browser's editing pipeline so Ctrl+Z keeps working. */
+function insertText(ta, text) {
+  ta.focus();
+  if (text === "" && ta.selectionStart === ta.selectionEnd) return;
+  const ok = document.execCommand(text === "" ? "delete" : "insertText", false, text);
+  if (!ok) {
+    ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end");
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
   }
+}
+/* Tab indents, Shift+Tab outdents; Esc then Tab leaves the editor. */
+function enableIndent(ta) {
+  let released = false;
+  ta.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { released = true; return; }
+    if (e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (released) { released = false; return; }
+    e.preventDefault();
+    const { selectionStart: s, selectionEnd: end, value } = ta;
+    if (!e.shiftKey && !value.slice(s, end).includes("\n")) return insertText(ta, "  ");
+    const from = value.lastIndexOf("\n", s - 1) + 1;
+    const block = value.slice(from, end);
+    const next = e.shiftKey ? block.replace(/^( {1,2}|\t)/gm, "") : block.replace(/^/gm, "  ");
+    if (next === block) return;
+    ta.setSelectionRange(from, end);
+    insertText(ta, next);
+    ta.setSelectionRange(from, from + next.length);
+  });
+}
+function enableDrop(zone, onFiles) {
+  const hasFiles = (e) => Array.from(e.dataTransfer.types).includes("Files");
+  zone.addEventListener("dragover", (e) => { if (hasFiles(e)) { e.preventDefault(); zone.classList.add("drag"); } });
+  zone.addEventListener("dragleave", (e) => { if (!zone.contains(e.relatedTarget)) zone.classList.remove("drag"); });
+  zone.addEventListener("drop", (e) => {
+    zone.classList.remove("drag");
+    if (hasFiles(e)) { e.preventDefault(); onFiles(e.dataTransfer.files); }
+  });
+  // A file dropped beside the editor must not navigate away from the app.
+  ["dragover", "drop"].forEach((type) => window.addEventListener(type, (e) => { if (hasFiles(e)) e.preventDefault(); }));
+}
+function initShell() {
+  const root = document.documentElement;
+  const setTheme = (t) => { root.dataset.ui = t; $("uiTheme").textContent = t === "light" ? "☾ Dark UI" : "☀ Light UI"; };
+  setTheme(store.get("vostan_ui_theme", matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+  $("uiTheme").addEventListener("click", () => {
+    const t = root.dataset.ui === "light" ? "dark" : "light";
+    setTheme(t); store.set("vostan_ui_theme", t);
+  });
+  const work = $("work"), grip = $("splitter");
+  let split = store.get("vostan_ui_split", 50);
+  const apply = (v) => { split = Math.min(75, Math.max(25, v)); work.style.setProperty("--split", split + "%"); grip.setAttribute("aria-valuenow", Math.round(split)); };
+  apply(split);
+  grip.addEventListener("pointerdown", (e) => {
+    grip.setPointerCapture(e.pointerId);
+    work.style.pointerEvents = "none"; grip.style.pointerEvents = "auto";
+  });
+  grip.addEventListener("pointermove", (e) => {
+    if (!grip.hasPointerCapture(e.pointerId)) return;
+    const r = work.getBoundingClientRect();
+    apply((e.clientX - r.left) / r.width * 100);
+  });
+  grip.addEventListener("lostpointercapture", () => { work.style.pointerEvents = ""; store.set("vostan_ui_split", split); });
+  grip.addEventListener("keydown", (e) => {
+    const step = e.key === "ArrowLeft" ? -2 : e.key === "ArrowRight" ? 2 : 0;
+    if (step) { e.preventDefault(); apply(split + step); store.set("vostan_ui_split", split); }
+  });
+  grip.addEventListener("dblclick", () => { apply(50); store.set("vostan_ui_split", 50); });
+}
+/* ---- app ---- */
+const PREFS = "vostan_converter_prefs_v1", DRAFT = "vostan_code_draft_v2";
+const els = {};
+["codeInput","fileInput","fileTabsBar","dropZone","langSelect","modeSelect","themeSelect","titleInput","highlightInput",
+ "optCopyBtn","optLangBadge","optLineNumbers","optWrap","optIncludeAssets","copyOpt","assetsOpt","detectedBadge","safetyBadge",
+ "inputStats","outputStats","modeNote","outputCode","emptyOutput","stage","previewFrame","viewSeg","appView","widthBtn"]
+  .forEach((id) => { els[id] = $(id); });
+const OPTIONS = { copyBtn: "optCopyBtn", langBadge: "optLangBadge", lineNumbers: "optLineNumbers", wrap: "optWrap", includeAssets: "optIncludeAssets" };
 
-  function loadPrefs() {
-    try {
-      const raw = localStorage.getItem(PREFS_KEY);
-      if (!raw) return;
-      const prefs = JSON.parse(raw);
-      if (prefs.mode) els.modeSelect.value = prefs.mode;
-      if (prefs.theme) els.themeSelect.value = prefs.theme;
-      if (typeof prefs.copyBtn === "boolean") els.optCopyBtn.checked = prefs.copyBtn;
-      if (typeof prefs.langBadge === "boolean") els.optLangBadge.checked = prefs.langBadge;
-      if (typeof prefs.lineNumbers === "boolean") els.optLineNumbers.checked = prefs.lineNumbers;
-      if (typeof prefs.wrap === "boolean") els.optWrap.checked = prefs.wrap;
-      if (typeof prefs.includeAssets === "boolean") els.optIncludeAssets.checked = prefs.includeAssets;
-    } catch (_) {}
+for (const [value, label] of [["auto", "Auto-detect"], ...Object.entries(LANG_LABELS)]) {
+  els.langSelect.add(new Option(label, value));
+}
+
+const blank = (id) => ({ id, title: "", lang: "auto", code: "", highlight: "" });
+let files = [blank(1)], activeId = 1, view = "html", output = "", timer;
+
+const active = () => files.find((f) => f.id === activeId) || files[0];
+const nextId = () => Math.max(0, ...files.map((f) => f.id)) + 1;
+const options = () => ({
+  mode: els.modeSelect.value, theme: els.themeSelect.value,
+  ...Object.fromEntries(Object.entries(OPTIONS).map(([k, id]) => [k, els[id].checked]))
+});
+
+function syncFromUI() {
+  Object.assign(active(), { code: els.codeInput.value, title: els.titleInput.value, lang: els.langSelect.value, highlight: els.highlightInput.value });
+}
+function load(id) {
+  activeId = id;
+  const f = active();
+  activeId = f.id;
+  els.codeInput.value = f.code;
+  els.titleInput.value = f.title;
+  els.langSelect.value = f.lang;
+  els.highlightInput.value = f.highlight;
+  render();
+}
+function renderTabs() {
+  els.fileTabsBar.classList.toggle("hidden", files.length < 2);
+  els.fileTabsBar.textContent = "";
+  files.forEach((f, i) => {
+    const tab = document.createElement("div");
+    tab.className = "ftab" + (f.id === activeId ? " active" : "");
+    const name = f.title.trim() || `Snippet ${i + 1}`;
+    const open = document.createElement("button");
+    open.type = "button";
+    open.textContent = name;
+    open.addEventListener("click", () => { syncFromUI(); load(f.id); });
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "×";
+    close.setAttribute("aria-label", "Remove " + name);
+    close.addEventListener("click", () => removeFile(f.id));
+    tab.append(open, close);
+    els.fileTabsBar.appendChild(tab);
+  });
+}
+/* Run a destructive change with an Undo button. */
+function replaceFiles(next, id, message) {
+  syncFromUI();
+  const before = files.map((f) => ({ ...f })), beforeId = activeId;
+  const hadWork = before.some((f) => f.code.trim());
+  files = next;
+  load(id);
+  if (hadWork) toast(message, "", { label: "Undo", run: () => { files = before; load(beforeId); } });
+}
+function removeFile(id) {
+  const next = files.filter((f) => f.id !== id);
+  replaceFiles(next, activeId === id ? next[0].id : activeId, "Tab removed.");
+}
+
+function setView(next) {
+  view = next;
+  render();
+}
+
+function render() {
+  clearTimeout(timer);
+  syncFromUI();
+  renderTabs();
+  const code = els.codeInput.value;
+  const lines = code ? normalizeNewlines(code).split("\n").length : 0;
+  els.inputStats.textContent = `${lines.toLocaleString()} line${lines === 1 ? "" : "s"} · ${code.length.toLocaleString()} chars`;
+
+  const lang = resolveLanguage(code, els.langSelect.value);
+  els.detectedBadge.textContent = !code.trim() ? "waiting" : (els.langSelect.value === "auto" ? "detected: " : "") + LANG_LABELS[lang];
+  const isHtml = Boolean(code.trim()) && lang === "html";
+  els.appView.classList.toggle("hidden", !isHtml);
+  if (view === "app" && !isHtml) view = "html";
+
+  const o = options();
+  els.copyOpt.classList.toggle("disabled", o.mode === "inline-strict");
+  els.assetsOpt.classList.toggle("disabled", o.mode === "inline-strict");
+  els.modeNote.textContent = o.mode === "inline-strict" ? "Inline styles only · no <style>/<script>"
+    : o.mode === "prism" ? "Needs cdnjs · highlighted lines mark numbers only" + (o.wrap ? " · no numbers when wrapping" : "")
+    : "Self-contained · no external files";
+
+  output = buildSnippet(files, o);
+  const empty = !output;
+  els.emptyOutput.classList.toggle("hidden", !empty);
+  els.outputCode.classList.toggle("hidden", empty || view !== "html");
+  els.stage.classList.toggle("hidden", empty || view === "html");
+  els.widthBtn.classList.toggle("hidden", empty || view === "html");
+  els.safetyBadge.classList.toggle("hidden", empty);
+  els.outputCode.textContent = output;
+  els.outputStats.textContent = `${output.length.toLocaleString()} chars`;
+  if (!empty) {
+    const safe = validateSnippet(output, o.mode);
+    els.safetyBadge.textContent = safe ? "✓ Vostan safe" : "⚠ Unsafe tag";
+    els.safetyBadge.className = "badge " + (safe ? "ok" : "warn");
   }
-
-  async function copyText(text, successMsg) {
-    if (!text || !text.trim()) {
-      showToast("Nothing to copy.", "error");
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast(successMsg, "success");
-    } catch (_) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast(successMsg, "success");
-      } catch (e) {
-        showToast("Copy failed. Please copy manually.", "error");
-      }
-      document.body.removeChild(ta);
-    }
+  for (const b of els.viewSeg.children) {
+    b.classList.toggle("active", b.dataset.view === view);
+    b.setAttribute("aria-pressed", String(b.dataset.view === view));
   }
-
-  function loadFiles(fileList) {
-    const files = Array.from(fileList || []);
-    if (files.length === 0) return;
-
-    syncActiveTabFromUI();
-
-    const readOne = (file) => new Promise((resolve, reject) => {
-      if (file.size > 2 * 1024 * 1024) {
-        showToast(`"${file.name}" is over 2 MB and may slow down the browser.`, "error");
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const ext = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
-        resolve({
-          title: file.name,
-          lang: EXT_MAP[ext] || "auto",
-          code: reader.result,
-          highlight: ""
-        });
-      };
-      reader.onerror = () => reject(file.name);
-      reader.readAsText(file);
-    });
-
-    Promise.all(files.map(readOne)).then((loaded) => {
-      if (loaded.length === 1 && tabs.length === 1 && !tabs[0].code.trim()) {
-        tabs[0] = { id: tabs[0].id, ...loaded[0] };
-        loadTabIntoUI(tabs[0]);
-      } else {
-        // Replace empty initial tab if present
-        if (tabs.length === 1 && !tabs[0].code.trim()) {
-          tabs = [];
-        }
-        for (const item of loaded) {
-          tabs.push({ id: nextTabId++, ...item });
-        }
-        loadTabIntoUI(tabs[tabs.length - 1]);
-      }
-      generate(false);
-      showToast(`Loaded ${loaded.length} file${loaded.length === 1 ? "" : "s"}.`, "success");
-    }).catch((name) => {
-      showToast(`Failed to read "${name}".`, "error");
-    });
+  if (!empty && view !== "html") {
+    // The preview always includes CSS/JS, as the page's first block would supply them.
+    const doc = view === "app" ? code
+      : `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>html{background:#fff;font-family:sans-serif}body{margin:16px}</style></head><body>\n${buildSnippet(files, { ...o, includeAssets: true })}\n</body></html>`;
+    if (els.previewFrame.srcdoc !== doc) els.previewFrame.srcdoc = doc;
   }
+  store.set(DRAFT, { files, activeId });
+}
+function schedule() {
+  syncFromUI();
+  clearTimeout(timer);
+  timer = setTimeout(render, 180);
+}
 
-  function switchOutputView(view) {
-    activeOutputView = view;
-    const isHtml = view === "html";
-    const isSnippetPreview = view === "preview";
-    const isAppPreview = view === "app-preview";
-    els.tabHtml.classList.toggle("active", isHtml);
-    els.tabPreview.classList.toggle("active", isSnippetPreview);
-    els.tabAppPreview.classList.toggle("active", isAppPreview);
-    els.tabHtml.setAttribute("aria-selected", String(isHtml));
-    els.tabPreview.setAttribute("aria-selected", String(isSnippetPreview));
-    els.tabAppPreview.setAttribute("aria-selected", String(isAppPreview));
-
-    if (!currentOutput && !isAppPreview) return;
-    if (isAppPreview && !els.codeInput.value.trim()) return;
-
-    els.emptyOutput.classList.add("hidden");
-    if (isHtml) {
-      els.outputCode.classList.remove("hidden");
-      els.previewFrame.classList.add("hidden");
-      els.appPreviewFrame.classList.add("hidden");
-    } else if (isSnippetPreview) {
-      els.outputCode.classList.add("hidden");
-      els.appPreviewFrame.classList.add("hidden");
-      els.previewFrame.classList.remove("hidden");
-      renderPreview(currentOutput);
-    } else {
-      els.outputCode.classList.add("hidden");
-      els.previewFrame.classList.add("hidden");
-      els.appPreviewFrame.classList.remove("hidden");
-      els.appPreviewFrame.srcdoc = els.codeInput.value;
-    }
+async function openFiles(list) {
+  const loaded = [];
+  for (const file of Array.from(list)) {
+    if (file.size > 2 * 1024 * 1024) { toast(`"${file.name}" is over 2 MB and was skipped.`, "error"); continue; }
+    let code;
+    try { code = await file.text(); } catch (_) { toast(`Could not read "${file.name}".`, "error"); continue; }
+    if (code.includes("\0")) { toast(`"${file.name}" looks binary and was skipped.`, "error"); continue; }
+    const ext = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
+    loaded.push({ title: file.name, lang: EXT_MAP[ext] || "auto", code, highlight: "" });
   }
+  if (!loaded.length) return;
+  syncFromUI();
+  const keep = files.filter((f) => f.code.trim());
+  let id = nextId();
+  const added = loaded.map((f) => ({ id: id++, ...f }));
+  files = keep.concat(added);
+  load(added[added.length - 1].id);
+  toast(`Loaded ${added.length} file${added.length === 1 ? "" : "s"}.`);
+}
 
-  // Event listeners
-  els.codeInput.addEventListener("input", scheduleGenerate);
-  els.titleInput.addEventListener("input", scheduleGenerate);
-  els.highlightInput.addEventListener("input", scheduleGenerate);
+const SAMPLE = `def greet_vostan(user: str) -> str:
+    """Return a friendly greeting."""
+    return f"Hello, {user}! Welcome to Vostan."
 
-  els.codeInput.addEventListener("keydown", (e) => {
-    if (e.key === "Tab") {
-      e.preventDefault();
-      const start = els.codeInput.selectionStart;
-      const end = els.codeInput.selectionEnd;
-      els.codeInput.value = els.codeInput.value.slice(0, start) + "  " + els.codeInput.value.slice(end);
-      els.codeInput.selectionStart = els.codeInput.selectionEnd = start + 2;
-      scheduleGenerate();
-    } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      generate(true);
-    }
-  });
+if __name__ == "__main__":
+    print(greet_vostan("Developer"))`;
 
-  [els.langSelect, els.modeSelect, els.themeSelect, els.optCopyBtn, els.optLangBadge, els.optLineNumbers, els.optWrap, els.optIncludeAssets]
-    .forEach((el) => el.addEventListener("change", () => {
-      savePrefs();
-      generate(false);
-    }));
+initShell();
+const prefs = store.get(PREFS, {});
+if (prefs.mode) els.modeSelect.value = prefs.mode;
+if (prefs.theme) els.themeSelect.value = prefs.theme;
+if (!els.modeSelect.value) els.modeSelect.selectedIndex = 0;
+if (!els.themeSelect.value) els.themeSelect.selectedIndex = 0;
+for (const [key, id] of Object.entries(OPTIONS)) if (typeof prefs[key] === "boolean") els[id].checked = prefs[key];
+const draft = store.get(DRAFT, null);
+if (draft && Array.isArray(draft.files) && draft.files.length) {
+  files = draft.files.map((f, i) => ({ ...blank(i + 1), ...f }));
+  activeId = draft.activeId;
+}
+load(activeId);
 
-  els.convertBtn.addEventListener("click", () => generate(true));
+enableIndent(els.codeInput);
+[els.codeInput, els.titleInput, els.highlightInput].forEach((el) => el.addEventListener("input", schedule));
+[els.langSelect, els.modeSelect, els.themeSelect, ...Object.values(OPTIONS).map((id) => els[id])].forEach((el) =>
+  el.addEventListener("change", () => { store.set(PREFS, options()); render(); }));
+window.addEventListener("pagehide", render);
 
-  els.addTabBtn.addEventListener("click", () => {
-    syncActiveTabFromUI();
-    const newTab = { id: nextTabId++, title: "", lang: "auto", code: "", highlight: "" };
-    tabs.push(newTab);
-    loadTabIntoUI(newTab);
-    els.codeInput.focus();
-  });
+$("addTabBtn").addEventListener("click", () => {
+  syncFromUI();
+  const f = blank(nextId());
+  files.push(f);
+  load(f.id);
+  els.codeInput.focus();
+});
+$("uploadBtn").addEventListener("click", () => els.fileInput.click());
+els.fileInput.addEventListener("change", () => { openFiles(els.fileInput.files).then(() => { els.fileInput.value = ""; }); });
+enableDrop(els.dropZone, openFiles);
+$("copyInputBtn").addEventListener("click", () => copyText(els.codeInput.value, "Source copied."));
+$("clearBtn").addEventListener("click", () => replaceFiles([blank(1)], 1, "Cleared."));
+$("sampleBtn").addEventListener("click", () => replaceFiles([{ ...blank(1), title: "greet.py", highlight: "3", code: SAMPLE }], 1, "Sample loaded."));
 
-  els.uploadBtn.addEventListener("click", () => els.fileInput.click());
-  els.fileInput.addEventListener("change", (e) => {
-    loadFiles(e.target.files);
-    e.target.value = "";
-  });
-
-  ["dragenter", "dragover"].forEach((evt) => {
-    els.dropZone.addEventListener(evt, (e) => {
-      e.preventDefault();
-      els.dropZone.classList.add("drag-over");
-    });
-  });
-  ["dragleave", "drop"].forEach((evt) => {
-    els.dropZone.addEventListener(evt, (e) => {
-      e.preventDefault();
-      els.dropZone.classList.remove("drag-over");
-    });
-  });
-  els.dropZone.addEventListener("drop", (e) => {
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      loadFiles(e.dataTransfer.files);
-    }
-  });
-
-  els.copyInputBtn.addEventListener("click", () => copyText(els.codeInput.value, "Source code copied!"));
-  els.copyOutputBtn.addEventListener("click", () => copyText(currentOutput, "HTML snippet copied for Vostan!"));
-
-  els.clearBtn.addEventListener("click", () => {
-    tabs = [{ id: 1, title: "", lang: "auto", code: "", highlight: "" }];
-    nextTabId = 2;
-    loadTabIntoUI(tabs[0]);
-    generate(false);
-  });
-
-  els.downloadBtn.addEventListener("click", () => {
-    if (!currentOutput) {
-      showToast("Nothing to download.", "error");
-      return;
-    }
-    const baseName = (els.titleInput.value.trim() || "vostan-code-snippet").replace(/[^a-zA-Z0-9._-]+/g, "-");
-    const blob = new Blob([currentOutput], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = baseName.endsWith(".html") ? baseName : `${baseName}.html`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("Downloaded HTML snippet.", "success");
-  });
-
-  els.loadSampleBtn.addEventListener("click", () => {
-    tabs = [{
-      id: 1,
-      title: "greet.py",
-      lang: "auto",
-      highlight: "3",
-      code: `def greet_vostan(user: str) -> str:\n    """Return a friendly greeting."""\n    return f"Hello, {user}! Welcome to Vostan."\n\nif __name__ == "__main__":\n    print(greet_vostan("Developer"))`
-    }];
-    nextTabId = 2;
-    loadTabIntoUI(tabs[0]);
-    generate(false);
-  });
-
-  els.tabHtml.addEventListener("click", () => switchOutputView("html"));
-  els.tabPreview.addEventListener("click", () => switchOutputView("preview"));
-  els.tabAppPreview.addEventListener("click", () => switchOutputView("app-preview"));
-  els.previewAppBtn.addEventListener("click", () => switchOutputView("app-preview"));
-
-  // Init
-  loadPrefs();
-  updateOptionStates();
-  updateInputStats();
+const copyOutput = () => { render(); copyText(output, "HTML copied — paste it into Vostan."); };
+$("copyOutputBtn").addEventListener("click", copyOutput);
+$("downloadBtn").addEventListener("click", () => { render(); downloadHtml(output, els.titleInput.value.trim() || "vostan-code-snippet"); });
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); copyOutput(); }
+});
+els.viewSeg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setView(b.dataset.view); });
+els.widthBtn.addEventListener("click", () => els.stage.classList.toggle("phone"));
 })();
 </script>
-
 </body>
 </html>
