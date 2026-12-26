@@ -439,7 +439,8 @@
     font-size: 13px;
   }
 
-  iframe#previewFrame {
+  iframe#previewFrame,
+  iframe#appPreviewFrame {
     width: 100%;
     flex: 1;
     border: none;
@@ -597,6 +598,7 @@
         </div>
         <div class="pane-actions">
           <input type="file" id="fileInput" class="hidden" accept="*/*" multiple>
+          <button type="button" class="btn btn-sm btn-primary hidden" id="previewAppBtn" title="Run and preview this HTML application">▶ Preview App</button>
           <button type="button" class="btn btn-sm" id="addTabBtn" title="Add another file tab for a multi-tab code block">+ Tab</button>
           <button type="button" class="btn btn-sm" id="uploadBtn">Upload File(s)</button>
           <button type="button" class="btn btn-sm" id="copyInputBtn">Copy</button>
@@ -623,6 +625,7 @@
           <div class="tabs" role="tablist">
             <button type="button" class="tab active" id="tabHtml" role="tab" aria-selected="true">Generated HTML</button>
             <button type="button" class="tab" id="tabPreview" role="tab" aria-selected="false">Live Preview</button>
+            <button type="button" class="tab hidden" id="tabAppPreview" role="tab" aria-selected="false">App Preview</button>
           </div>
           <span class="badge badge-safe hidden" id="safetyBadge">Vostan Safe</span>
         </div>
@@ -638,6 +641,7 @@
         </div>
         <pre id="outputCode" class="hidden"></pre>
         <iframe id="previewFrame" class="hidden" sandbox="allow-scripts" title="Live HTML Preview"></iframe>
+        <iframe id="appPreviewFrame" class="hidden" sandbox="allow-scripts" title="HTML Application Preview"></iframe>
       </div>
 
       <div class="pane-footer">
@@ -770,8 +774,11 @@
     outputCode: document.getElementById("outputCode"),
     emptyOutput: document.getElementById("emptyOutput"),
     previewFrame: document.getElementById("previewFrame"),
+    appPreviewFrame: document.getElementById("appPreviewFrame"),
     tabHtml: document.getElementById("tabHtml"),
     tabPreview: document.getElementById("tabPreview"),
+    tabAppPreview: document.getElementById("tabAppPreview"),
+    previewAppBtn: document.getElementById("previewAppBtn"),
     convertBtn: document.getElementById("convertBtn"),
     loadSampleBtn: document.getElementById("loadSampleBtn"),
     addTabBtn: document.getElementById("addTabBtn"),
@@ -1156,12 +1163,24 @@
 
     if (!val.trim()) {
       els.detectedBadge.textContent = "Waiting for input";
+      els.previewAppBtn.classList.add("hidden");
+      els.tabAppPreview.classList.add("hidden");
+      if (activeOutputView === "app-preview") {
+        switchOutputView("html");
+      }
       return;
     }
 
     const lang = resolveLanguage(val, els.langSelect.value);
     const label = LANG_LABELS[lang] || lang;
     els.detectedBadge.textContent = els.langSelect.value === "auto" ? `Detected: ${label}` : label;
+
+    const isHtmlApp = lang === "html";
+    els.previewAppBtn.classList.toggle("hidden", !isHtmlApp);
+    els.tabAppPreview.classList.toggle("hidden", !isHtmlApp);
+    if (!isHtmlApp && activeOutputView === "app-preview") {
+      switchOutputView("html");
+    }
   }
 
   function updateOptionStates() {
@@ -1298,6 +1317,26 @@
   color: ${textColor};
   border-color: ${borderColor};
 }
+.vostan-code-wrap .vostan-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.vostan-code-wrap .vostan-preview-btn {
+  background: ${isDark ? "#2f3545" : "#e2e6ef"};
+  color: ${textColor};
+  border: 1px solid ${borderColor};
+  padding: 5px 11px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.vostan-code-wrap .vostan-preview-btn:hover {
+  background: ${isDark ? "#3b4256" : "#d4dae6"};
+}
 .vostan-code-wrap .vostan-copy-btn {
   background: ${btnBg};
   color: #ffffff;
@@ -1319,6 +1358,13 @@
 }
 .vostan-code-wrap .vostan-panel-hidden {
   display: none;
+}
+.vostan-code-wrap .vostan-preview-frame {
+  width: 100%;
+  height: 480px;
+  border: none;
+  background: #ffffff;
+  display: block;
 }
 .vostan-code-wrap .vostan-gutter {
   user-select: none;
@@ -1378,19 +1424,20 @@
 </style>`;
   }
 
-  function buildBlockScript(includeCopy, isMultiTab) {
-    if (!includeCopy && !isMultiTab) return "";
+  function buildBlockScript(includeCopy, isMultiTab, includePreview) {
+    if (!includeCopy && !isMultiTab && !includePreview) return "";
     const parts = [];
     if (includeCopy) {
       parts.push(`function vostanCopyCode(btn) {
   var wrap = btn.closest(".vostan-code-wrap");
   if (!wrap) return;
-  var activePanel = wrap.querySelector(".vostan-code-body:not(.vostan-panel-hidden)");
-  var codeEl = activePanel ? activePanel.querySelector("code") : wrap.querySelector("code");
+  var idx = Number(wrap.getAttribute("data-active-idx") || 0);
+  var panels = wrap.querySelectorAll(".vostan-code-body");
+  var codeEl = panels[idx] ? panels[idx].querySelector("code") : wrap.querySelector("code");
   if (!codeEl) return;
   var lineEls = codeEl.querySelectorAll(".vostan-line");
   var text = lineEls.length
-    ? Array.prototype.map.call(lineEls, function (el) { return el.textContent; }).join("\n")
+    ? Array.prototype.map.call(lineEls, function (el) { return el.textContent; }).join("\\n")
     : codeEl.textContent;
   function markCopied() {
     var orig = btn.textContent;
@@ -1414,10 +1461,41 @@
   }
 }`);
     }
+    if (includePreview) {
+      parts.push(`function vostanTogglePreview(btn) {
+  var wrap = btn.closest(".vostan-code-wrap");
+  if (!wrap) return;
+  var frame = wrap.querySelector(".vostan-preview-frame");
+  var panels = wrap.querySelectorAll(".vostan-code-body");
+  var idx = Number(wrap.getAttribute("data-active-idx") || 0);
+  if (!frame) return;
+  if (frame.classList.contains("vostan-panel-hidden")) {
+    var codeEl = panels[idx] ? panels[idx].querySelector("code") : wrap.querySelector("code");
+    if (!codeEl) return;
+    var lineEls = codeEl.querySelectorAll(".vostan-line");
+    var html = lineEls.length
+      ? Array.prototype.map.call(lineEls, function (el) { return el.textContent; }).join("\\n")
+      : codeEl.textContent;
+    frame.srcdoc = html;
+    for (var i = 0; i < panels.length; i++) panels[i].classList.add("vostan-panel-hidden");
+    frame.classList.remove("vostan-panel-hidden");
+    btn.textContent = "Code";
+  } else {
+    frame.classList.add("vostan-panel-hidden");
+    if (panels[idx]) panels[idx].classList.remove("vostan-panel-hidden");
+    btn.textContent = "Preview";
+  }
+}`);
+    }
     if (isMultiTab) {
       parts.push(`function vostanSwitchTab(btn, idx) {
   var wrap = btn.closest(".vostan-code-wrap");
   if (!wrap) return;
+  wrap.setAttribute("data-active-idx", String(idx));
+  var frame = wrap.querySelector(".vostan-preview-frame");
+  var prevBtn = wrap.querySelector(".vostan-preview-btn");
+  if (frame) frame.classList.add("vostan-panel-hidden");
+  if (prevBtn) prevBtn.textContent = "Preview";
   var btns = wrap.querySelectorAll(".vostan-tab-btn");
   var panels = wrap.querySelectorAll(".vostan-code-body");
   for (var i = 0; i < btns.length; i++) {
@@ -1496,6 +1574,12 @@
     const firstLang = resolveLanguage(firstTab.code, firstTab.lang);
     const firstLangLabel = LANG_LABELS[firstLang] || firstLang;
     const firstTitle = firstTab.title.trim();
+    const includePreview = nonEmptyTabs.some((t) => resolveLanguage(t.code, t.lang) === "html");
+
+    const actionButtons = (includePreview || includeCopy)
+      ? `\n    <div class="vostan-header-actions">${includePreview ? `\n      <button type="button" class="vostan-preview-btn" onclick="vostanTogglePreview(this)">Preview</button>` : ""}${includeCopy ? `\n      <button type="button" class="vostan-copy-btn" onclick="vostanCopyCode(this)">Copy</button>` : ""}
+    </div>`
+      : "";
 
     let headerHtml = "";
     if (isMultiTab) {
@@ -1504,12 +1588,12 @@
         return `<button type="button" class="vostan-tab-btn${idx === 0 ? " vostan-active" : ""}" onclick="vostanSwitchTab(this, ${idx})">${escapeHTML(label)}</button>`;
       }).join("");
       headerHtml = `\n  <div class="vostan-code-header">
-    <div class="vostan-tab-bar">${tabButtons}</div>${includeCopy ? `\n    <button type="button" class="vostan-copy-btn" onclick="vostanCopyCode(this)">Copy</button>` : ""}
+    <div class="vostan-tab-bar">${tabButtons}</div>${actionButtons}
   </div>`;
-    } else if (firstTitle || showLang || includeCopy) {
+    } else if (firstTitle || showLang || includeCopy || includePreview) {
       headerHtml = `\n  <div class="vostan-code-header">
     <div class="vostan-code-meta">${firstTitle ? `\n      <span class="vostan-code-title">${escapeHTML(firstTitle)}</span>` : ""}${showLang ? `\n      <span class="vostan-lang-tag">${escapeHTML(firstLangLabel)}</span>` : ""}
-    </div>${includeCopy ? `\n    <button type="button" class="vostan-copy-btn" onclick="vostanCopyCode(this)">Copy</button>` : ""}
+    </div>${actionButtons}
   </div>`;
     }
 
@@ -1546,14 +1630,18 @@
   </div>`;
     }).join("");
 
-    const wrapMarkup = `<div class="vostan-code-wrap">${headerHtml}${panelsHtml}\n</div>`;
+    const previewFrameHtml = includePreview
+      ? `\n  <iframe class="vostan-preview-frame vostan-panel-hidden" sandbox="allow-scripts" title="HTML Preview"></iframe>`
+      : "";
+
+    const wrapMarkup = `<div class="vostan-code-wrap" data-active-idx="0">${headerHtml}${panelsHtml}${previewFrameHtml}\n</div>`;
 
     if (!includeAssets) {
       return wrapMarkup;
     }
 
     const styleBlock = buildScopedCss(theme, wrapLines);
-    const scriptBlock = buildBlockScript(includeCopy, isMultiTab);
+    const scriptBlock = buildBlockScript(includeCopy, isMultiTab, includePreview);
 
     if (mode === "prism") {
       const prismThemeHref = theme === "dark"
@@ -1616,6 +1704,7 @@ ${previewBody}
       els.outputCode.textContent = "";
       els.outputCode.classList.add("hidden");
       els.previewFrame.classList.add("hidden");
+      els.appPreviewFrame.classList.add("hidden");
       els.emptyOutput.classList.remove("hidden");
       els.safetyBadge.classList.add("hidden");
       els.outputStats.textContent = "0 chars";
@@ -1643,10 +1732,17 @@ ${previewBody}
     if (activeOutputView === "html") {
       els.outputCode.classList.remove("hidden");
       els.previewFrame.classList.add("hidden");
-    } else {
+      els.appPreviewFrame.classList.add("hidden");
+    } else if (activeOutputView === "preview") {
       els.outputCode.classList.add("hidden");
+      els.appPreviewFrame.classList.add("hidden");
       els.previewFrame.classList.remove("hidden");
       renderPreview(currentOutput);
+    } else {
+      els.outputCode.classList.add("hidden");
+      els.previewFrame.classList.add("hidden");
+      els.appPreviewFrame.classList.remove("hidden");
+      els.appPreviewFrame.srcdoc = els.codeInput.value;
     }
   }
 
@@ -1762,20 +1858,33 @@ ${previewBody}
   function switchOutputView(view) {
     activeOutputView = view;
     const isHtml = view === "html";
+    const isSnippetPreview = view === "preview";
+    const isAppPreview = view === "app-preview";
     els.tabHtml.classList.toggle("active", isHtml);
-    els.tabPreview.classList.toggle("active", !isHtml);
+    els.tabPreview.classList.toggle("active", isSnippetPreview);
+    els.tabAppPreview.classList.toggle("active", isAppPreview);
     els.tabHtml.setAttribute("aria-selected", String(isHtml));
-    els.tabPreview.setAttribute("aria-selected", String(!isHtml));
+    els.tabPreview.setAttribute("aria-selected", String(isSnippetPreview));
+    els.tabAppPreview.setAttribute("aria-selected", String(isAppPreview));
 
-    if (!currentOutput) return;
+    if (!currentOutput && !isAppPreview) return;
+    if (isAppPreview && !els.codeInput.value.trim()) return;
 
+    els.emptyOutput.classList.add("hidden");
     if (isHtml) {
       els.outputCode.classList.remove("hidden");
       els.previewFrame.classList.add("hidden");
-    } else {
+      els.appPreviewFrame.classList.add("hidden");
+    } else if (isSnippetPreview) {
       els.outputCode.classList.add("hidden");
+      els.appPreviewFrame.classList.add("hidden");
       els.previewFrame.classList.remove("hidden");
       renderPreview(currentOutput);
+    } else {
+      els.outputCode.classList.add("hidden");
+      els.previewFrame.classList.add("hidden");
+      els.appPreviewFrame.classList.remove("hidden");
+      els.appPreviewFrame.srcdoc = els.codeInput.value;
     }
   }
 
@@ -1881,6 +1990,8 @@ ${previewBody}
 
   els.tabHtml.addEventListener("click", () => switchOutputView("html"));
   els.tabPreview.addEventListener("click", () => switchOutputView("preview"));
+  els.tabAppPreview.addEventListener("click", () => switchOutputView("app-preview"));
+  els.previewAppBtn.addEventListener("click", () => switchOutputView("app-preview"));
 
   // Init
   loadPrefs();
