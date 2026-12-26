@@ -1320,22 +1320,35 @@
 .vostan-code-wrap .vostan-header-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
 }
-.vostan-code-wrap .vostan-preview-btn {
-  background: ${isDark ? "#2f3545" : "#e2e6ef"};
-  color: ${textColor};
+.vostan-code-wrap .vostan-view-switch {
+  display: inline-flex;
+  align-items: center;
+  background: ${isDark ? "#181a22" : "#e3e7f0"};
   border: 1px solid ${borderColor};
-  padding: 5px 11px;
-  border-radius: 5px;
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+.vostan-code-wrap .vostan-view-btn {
+  background: transparent;
+  color: ${mutedColor};
+  border: none;
+  padding: 4px 10px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
 }
-.vostan-code-wrap .vostan-preview-btn:hover {
-  background: ${isDark ? "#3b4256" : "#d4dae6"};
+.vostan-code-wrap .vostan-view-btn:hover {
+  color: ${textColor};
+}
+.vostan-code-wrap .vostan-view-btn.vostan-view-active {
+  background: ${btnBg};
+  color: #ffffff;
 }
 .vostan-code-wrap .vostan-copy-btn {
   background: ${btnBg};
@@ -1356,15 +1369,16 @@
   align-items: stretch;
   overflow-x: auto;
 }
-.vostan-code-wrap .vostan-panel-hidden {
-  display: none;
-}
 .vostan-code-wrap .vostan-preview-frame {
+  display: block;
   width: 100%;
-  height: 480px;
+  height: 650px;
+  min-height: 550px;
   border: none;
   background: #ffffff;
-  display: block;
+}
+.vostan-code-wrap .vostan-panel-hidden {
+  display: none !important;
 }
 .vostan-code-wrap .vostan-gutter {
   user-select: none;
@@ -1462,14 +1476,18 @@
 }`);
     }
     if (includePreview) {
-      parts.push(`function vostanTogglePreview(btn) {
+      parts.push(`function vostanSetView(btn, mode) {
   var wrap = btn.closest(".vostan-code-wrap");
   if (!wrap) return;
   var frame = wrap.querySelector(".vostan-preview-frame");
   var panels = wrap.querySelectorAll(".vostan-code-body");
   var idx = Number(wrap.getAttribute("data-active-idx") || 0);
+  var viewBtns = wrap.querySelectorAll(".vostan-view-btn");
+  for (var b = 0; b < viewBtns.length; b++) {
+    viewBtns[b].classList.toggle("vostan-view-active", viewBtns[b] === btn);
+  }
   if (!frame) return;
-  if (frame.classList.contains("vostan-panel-hidden")) {
+  if (mode === "preview") {
     var codeEl = panels[idx] ? panels[idx].querySelector("code") : wrap.querySelector("code");
     if (!codeEl) return;
     var lineEls = codeEl.querySelectorAll(".vostan-line");
@@ -1479,11 +1497,11 @@
     frame.srcdoc = html;
     for (var i = 0; i < panels.length; i++) panels[i].classList.add("vostan-panel-hidden");
     frame.classList.remove("vostan-panel-hidden");
-    btn.textContent = "Code";
   } else {
     frame.classList.add("vostan-panel-hidden");
-    if (panels[idx]) panels[idx].classList.remove("vostan-panel-hidden");
-    btn.textContent = "Preview";
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].classList.toggle("vostan-panel-hidden", j !== idx);
+    }
   }
 }`);
     }
@@ -1493,9 +1511,12 @@
   if (!wrap) return;
   wrap.setAttribute("data-active-idx", String(idx));
   var frame = wrap.querySelector(".vostan-preview-frame");
-  var prevBtn = wrap.querySelector(".vostan-preview-btn");
   if (frame) frame.classList.add("vostan-panel-hidden");
-  if (prevBtn) prevBtn.textContent = "Preview";
+  var viewBtns = wrap.querySelectorAll(".vostan-view-btn");
+  if (viewBtns.length >= 2) {
+    viewBtns[0].classList.add("vostan-view-active");
+    viewBtns[1].classList.remove("vostan-view-active");
+  }
   var btns = wrap.querySelectorAll(".vostan-tab-btn");
   var panels = wrap.querySelectorAll(".vostan-code-body");
   for (var i = 0; i < btns.length; i++) {
@@ -1576,8 +1597,15 @@
     const firstTitle = firstTab.title.trim();
     const includePreview = nonEmptyTabs.some((t) => resolveLanguage(t.code, t.lang) === "html");
 
+    const viewSwitchHtml = includePreview
+      ? `\n      <div class="vostan-view-switch">
+        <button type="button" class="vostan-view-btn vostan-view-active" onclick="vostanSetView(this, 'code')">Code</button>
+        <button type="button" class="vostan-view-btn" onclick="vostanSetView(this, 'preview')">Preview</button>
+      </div>`
+      : "";
+
     const actionButtons = (includePreview || includeCopy)
-      ? `\n    <div class="vostan-header-actions">${includePreview ? `\n      <button type="button" class="vostan-preview-btn" onclick="vostanTogglePreview(this)">Preview</button>` : ""}${includeCopy ? `\n      <button type="button" class="vostan-copy-btn" onclick="vostanCopyCode(this)">Copy</button>` : ""}
+      ? `\n    <div class="vostan-header-actions">${viewSwitchHtml}${includeCopy ? `\n      <button type="button" class="vostan-copy-btn" onclick="vostanCopyCode(this)">Copy</button>` : ""}
     </div>`
       : "";
 
