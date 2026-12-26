@@ -1369,6 +1369,10 @@
   align-items: stretch;
   overflow-x: auto;
 }
+.vostan-code-wrap .vostan-preview-box {
+  width: 100%;
+  background: #ffffff;
+}
 .vostan-code-wrap .vostan-preview-frame {
   display: block;
   width: 100%;
@@ -1479,14 +1483,14 @@
       parts.push(`function vostanSetView(btn, mode) {
   var wrap = btn.closest(".vostan-code-wrap");
   if (!wrap) return;
-  var frame = wrap.querySelector(".vostan-preview-frame");
+  var box = wrap.querySelector(".vostan-preview-box");
   var panels = wrap.querySelectorAll(".vostan-code-body");
   var idx = Number(wrap.getAttribute("data-active-idx") || 0);
   var viewBtns = wrap.querySelectorAll(".vostan-view-btn");
   for (var b = 0; b < viewBtns.length; b++) {
     viewBtns[b].classList.toggle("vostan-view-active", viewBtns[b] === btn);
   }
-  if (!frame) return;
+  if (!box) return;
   if (mode === "preview") {
     var codeEl = panels[idx] ? panels[idx].querySelector("code") : wrap.querySelector("code");
     if (!codeEl) return;
@@ -1494,11 +1498,19 @@
     var html = lineEls.length
       ? Array.prototype.map.call(lineEls, function (el) { return el.textContent; }).join("\\n")
       : codeEl.textContent;
+    box.innerHTML = "";
+    var frame = document.createElement("iframe");
+    frame.className = "vostan-preview-frame";
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.setAttribute("title", "HTML Preview");
+    frame.style.cssText = "display:block;width:100%;height:650px;min-height:550px;border:none;background:#ffffff;";
     frame.srcdoc = html;
+    box.appendChild(frame);
     for (var i = 0; i < panels.length; i++) panels[i].classList.add("vostan-panel-hidden");
-    frame.classList.remove("vostan-panel-hidden");
+    box.classList.remove("vostan-panel-hidden");
   } else {
-    frame.classList.add("vostan-panel-hidden");
+    box.classList.add("vostan-panel-hidden");
+    box.innerHTML = "";
     for (var j = 0; j < panels.length; j++) {
       panels[j].classList.toggle("vostan-panel-hidden", j !== idx);
     }
@@ -1510,8 +1522,11 @@
   var wrap = btn.closest(".vostan-code-wrap");
   if (!wrap) return;
   wrap.setAttribute("data-active-idx", String(idx));
-  var frame = wrap.querySelector(".vostan-preview-frame");
-  if (frame) frame.classList.add("vostan-panel-hidden");
+  var box = wrap.querySelector(".vostan-preview-box");
+  if (box) {
+    box.classList.add("vostan-panel-hidden");
+    box.innerHTML = "";
+  }
   var viewBtns = wrap.querySelectorAll(".vostan-view-btn");
   if (viewBtns.length >= 2) {
     viewBtns[0].classList.add("vostan-view-active");
@@ -1659,7 +1674,7 @@
     }).join("");
 
     const previewFrameHtml = includePreview
-      ? `\n  <iframe class="vostan-preview-frame vostan-panel-hidden" sandbox="allow-scripts" title="HTML Preview"></iframe>`
+      ? `\n  <div class="vostan-preview-box vostan-panel-hidden"></div>`
       : "";
 
     const wrapMarkup = `<div class="vostan-code-wrap" data-active-idx="0">${headerHtml}${panelsHtml}${previewFrameHtml}\n</div>`;
