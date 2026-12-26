@@ -97,6 +97,33 @@ kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;b
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .tools{display:flex;gap:4px;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid var(--line)}
 .tools .btn{padding:3px 10px;min-width:32px;justify-content:center}
+
+/* ---- polish ---- */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(color-mix(in srgb,var(--muted) 22%,transparent) 1px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 55%);mask-image:linear-gradient(#000,transparent 55%)}
+.icon{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo{transition:transform .25s}
+.logo:hover{transform:rotate(-6deg) scale(1.05)}
+.top h1{font-size:19px;background:linear-gradient(90deg,var(--text) 45%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.options,.pane{border-color:transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,var(--line)),var(--line) 28%,var(--line) 72%,color-mix(in srgb,var(--accent-2) 40%,var(--line))) border-box}
+.pane{transition:box-shadow .2s}
+.pane:focus-within{box-shadow:0 0 0 3px var(--glow),0 14px 36px rgba(0,0,0,.18)}
+.bar{background:linear-gradient(color-mix(in srgb,var(--panel-2) 80%,var(--hover)),var(--panel-2))}
+.bar strong{display:inline-flex;align-items:center;gap:7px}
+.bar strong .icon{color:var(--accent)}
+.btn{transition:background .15s,border-color .15s,transform .1s,box-shadow .15s}
+.btn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));transform:translateY(-1px)}
+.btn.primary{box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 32%,transparent)}
+.seg>*{display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.seg>.active{box-shadow:0 1px 4px rgba(0,0,0,.25),inset 0 -2px 0 var(--accent)}
+select{appearance:none;-webkit-appearance:none;padding-right:28px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:right 13px center,right 8px center;background-size:5px 5px;background-repeat:no-repeat}
+select:hover,input[type=text]:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.empty .art{width:96px;height:96px;display:grid;place-items:center;border-radius:28px;font-size:34px;color:#fff;background:linear-gradient(140deg,var(--accent),var(--accent-2));box-shadow:0 16px 36px color-mix(in srgb,var(--accent-2) 30%,transparent);transform:rotate(-4deg);margin-bottom:6px;animation:float 5s ease-in-out infinite}
+.stage:not(.hidden),.output pre:not(.hidden){animation:fade .2s ease-out}
+@keyframes float{50%{transform:rotate(3deg) translateY(-6px)}}
+@keyframes fade{from{opacity:.3}}
+::selection{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:var(--hover) transparent}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -113,7 +140,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;b
       <a class="active" aria-current="page" href="vostan-markdown-converter.html">Markdown</a>
     </nav>
     <button type="button" class="btn" id="uiTheme"></button>
-    <button type="button" class="btn" id="sampleBtn">✨ Try a sample</button>
+    <button type="button" class="btn" id="sampleBtn">Try a sample</button>
   </header>
 
   <section class="options" aria-label="Conversion options">
@@ -167,7 +194,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;b
             <button type="button" class="active" data-view="html">HTML</button>
             <button type="button" data-view="preview">Preview</button>
           </div>
-          <button type="button" class="btn hidden" id="widthBtn" title="Toggle phone width">📱</button>
+          <button type="button" class="btn hidden" id="widthBtn" title="Toggle phone width" aria-label="Toggle phone width"></button>
           <span class="badge hidden" id="safetyBadge"></span>
         </div>
         <div class="group">
@@ -562,7 +589,26 @@ function enableDrop(zone, onFiles) {
   // A file dropped beside the editor must not navigate away from the app.
   ["dragover", "drop"].forEach((type) => window.addEventListener(type, (e) => { if (hasFiles(e)) e.preventDefault(); }));
 }
+/* Small line icons on the buttons. */
+const ICONS = {
+  sampleBtn: "M12 3l2 5.5L20 10l-6 2-2 6-2-6-6-2 6-1.500z M19 16v4 M17 18h4",
+  addTabBtn: "M12 5v14 M5 12h14",
+  uploadBtn: "M4 7a2 2 0 012-2h4l2 3h6a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2z",
+  copyInputBtn: "M9 9h11v11H9z M5 15V4h11",
+  copyOutputBtn: "M9 9h11v11H9z M5 15V4h11",
+  clearBtn: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13",
+  downloadBtn: "M12 4v11 M7 10l5 5 5-5 M5 20h14",
+  widthBtn: "M7 3h10v18H7z M11 18h2"
+};
+function addIcon(el, path) {
+  el.insertAdjacentHTML("afterbegin", '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>');
+}
+function addIcons() {
+  for (const [id, path] of Object.entries(ICONS)) if ($(id)) addIcon($(id), path);
+  document.querySelectorAll(".bar strong").forEach((el) => addIcon(el, "M8 7l-5 5 5 5 M16 7l5 5-5 5"));
+}
 function initShell() {
+  addIcons();
   const root = document.documentElement;
   const setTheme = (t) => { root.dataset.ui = t; $("uiTheme").textContent = t === "light" ? "☾ Dark UI" : "☀ Light UI"; };
   setTheme(store.get("vostan_ui_theme", matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));

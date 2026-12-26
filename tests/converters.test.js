@@ -21,7 +21,7 @@ function load(file) {
 const code = load("vostan-code-converter.html");
 const md = load("vostan-markdown-converter.html");
 
-const codeDefaults = { mode: "baked-css", theme: "dark", copyBtn: true, langBadge: true, lineNumbers: true, wrap: false, includeAssets: true };
+const codeDefaults = { mode: "baked-css", theme: "dark", copyBtn: true, langBadge: true, lineNumbers: true, wrap: false, assets: "shared" };
 const file = (source, extra) => ({ code: source, title: "", lang: "auto", highlight: "", ...extra });
 const snippet = (files, o) => code("buildSnippet(files, o)", { files, o: { ...codeDefaults, ...o } });
 const page = (text, o) => md("buildSnippet(text, o)", { text, o: { mode: "semantic-raw", theme: "light", includeCss: true, ...o } });
@@ -62,7 +62,7 @@ test("code text survives conversion exactly, in every mode", () => {
 test("shell and yaml '#' only starts a comment after whitespace", () => {
   for (const lang of ["bash", "yaml"]) {
     const out = snippet([file("echo ${#name} $#", { lang })]);
-    assert.ok(!out.includes('class="v-tok-comment"'), lang);
+    assert.ok(!out.includes("<i class=vc>"), lang);
   }
 });
 
@@ -85,21 +85,35 @@ test("output never contains page-level tags, and CSS source is not flagged", () 
 
 test("wrapped blocks number each line instead of using a gutter", () => {
   const wrapped = snippet([file("a\nb")], { wrap: true });
-  assert.ok(wrapped.includes('data-n="2"') && !wrapped.includes('class="vostan-gutter"'));
+  assert.equal((wrapped.match(/<span class=vl>/g) || []).length, 2);
+  assert.ok(!wrapped.includes("<div class=vg"));
   const straight = snippet([file("a\nb")]);
-  assert.ok(!straight.includes('data-n="2"') && straight.includes('class="vostan-gutter"'));
+  assert.ok(!straight.includes("<span class=vl>") && straight.includes("<div class=vg aria-hidden=true>1\n2</div>"));
 });
 
-test("a first block ships every function later blocks may call", () => {
+test("only highlighted lines, and an empty last line, get their own element", () => {
+  const out = snippet([file("a\nb\nc\n", { highlight: "2" })], { assets: "none" });
+  assert.ok(out.includes("<code>a\n<span class=vh>b\n</span>c\n<span class=ve></span></code>"), out);
+});
+
+test("a shared first block ships every function later blocks may call", () => {
   const out = snippet([file("x")], { copyBtn: false });
-  for (const name of ["vostanCopyCode", "vostanSetView", "vostanSwitchTab"]) assert.ok(out.includes(`function ${name}`), name);
-  assert.ok(!snippet([file("x")], { includeAssets: false }).includes("<script"));
+  for (const name of ["vcText", "vcCopy", "vcView", "vcTab"]) assert.ok(out.includes(`function ${name}(`), name);
+  assert.ok(!snippet([file("x")], { assets: "none" }).includes("<script"));
+});
+
+test("'only this block' leaves out what the block does not use", () => {
+  const out = snippet([file("x = 1", { lang: "python" })], { assets: "block" });
+  for (const unused of ["vcView", "vcTab", ".vcts", ".vlt", ".vh", ".vcx"]) assert.ok(!out.includes(unused), unused);
+  assert.ok(out.includes("function vcCopy(") && out.includes(".vcw .vn{"));
+  assert.ok(out.length < snippet([file("x = 1", { lang: "python" })]).length * 0.6);
+  assert.ok(!snippet([file("x")], { assets: "block", copyBtn: false }).includes("<script"));
 });
 
 test("Preview switch is only visible while an HTML tab is active", () => {
   const out = snippet([file("x = 1", { lang: "python" }), file("<p></p>", { lang: "html" })]);
-  assert.match(out, /vostan-view-switch vostan-panel-hidden/);
-  assert.match(out, /data-lang="html"/);
+  assert.match(out, /class="vcv voff"/);
+  assert.match(out, /data-lang=html/);
 });
 
 test("titles are escaped and empty input gives empty output", () => {

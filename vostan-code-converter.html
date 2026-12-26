@@ -103,6 +103,33 @@ kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;b
 .ftab button+button:hover{color:var(--bad)}
 input#titleInput{width:170px}
 input#highlightInput{width:110px}
+
+/* ---- polish ---- */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(color-mix(in srgb,var(--muted) 22%,transparent) 1px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 55%);mask-image:linear-gradient(#000,transparent 55%)}
+.icon{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo{transition:transform .25s}
+.logo:hover{transform:rotate(-6deg) scale(1.05)}
+.top h1{font-size:19px;background:linear-gradient(90deg,var(--text) 45%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.options,.pane{border-color:transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,var(--line)),var(--line) 28%,var(--line) 72%,color-mix(in srgb,var(--accent-2) 40%,var(--line))) border-box}
+.pane{transition:box-shadow .2s}
+.pane:focus-within{box-shadow:0 0 0 3px var(--glow),0 14px 36px rgba(0,0,0,.18)}
+.bar{background:linear-gradient(color-mix(in srgb,var(--panel-2) 80%,var(--hover)),var(--panel-2))}
+.bar strong{display:inline-flex;align-items:center;gap:7px}
+.bar strong .icon{color:var(--accent)}
+.btn{transition:background .15s,border-color .15s,transform .1s,box-shadow .15s}
+.btn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));transform:translateY(-1px)}
+.btn.primary{box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 32%,transparent)}
+.seg>*{display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.seg>.active{box-shadow:0 1px 4px rgba(0,0,0,.25),inset 0 -2px 0 var(--accent)}
+select{appearance:none;-webkit-appearance:none;padding-right:28px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:right 13px center,right 8px center;background-size:5px 5px;background-repeat:no-repeat}
+select:hover,input[type=text]:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.empty .art{width:96px;height:96px;display:grid;place-items:center;border-radius:28px;font-size:34px;color:#fff;background:linear-gradient(140deg,var(--accent),var(--accent-2));box-shadow:0 16px 36px color-mix(in srgb,var(--accent-2) 30%,transparent);transform:rotate(-4deg);margin-bottom:6px;animation:float 5s ease-in-out infinite}
+.stage:not(.hidden),.output pre:not(.hidden){animation:fade .2s ease-out}
+@keyframes float{50%{transform:rotate(3deg) translateY(-6px)}}
+@keyframes fade{from{opacity:.3}}
+::selection{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:var(--hover) transparent}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -119,7 +146,7 @@ input#highlightInput{width:110px}
       <a href="vostan-markdown-converter.html">Markdown</a>
     </nav>
     <button type="button" class="btn" id="uiTheme"></button>
-    <button type="button" class="btn" id="sampleBtn">✨ Try a sample</button>
+    <button type="button" class="btn" id="sampleBtn">Try a sample</button>
   </header>
 
   <section class="options" aria-label="Conversion options">
@@ -140,7 +167,13 @@ input#highlightInput{width:110px}
     <label class="switch"><input type="checkbox" id="optLangBadge" checked>Language tag</label>
     <label class="switch"><input type="checkbox" id="optLineNumbers" checked>Line numbers</label>
     <label class="switch"><input type="checkbox" id="optWrap">Wrap lines</label>
-    <label class="switch" id="assetsOpt" title="Turn off for the 2nd, 3rd… block on the same Vostan page, so CSS/JS is not repeated"><input type="checkbox" id="optIncludeAssets" checked>Include CSS/JS</label>
+    <label class="field" id="assetsOpt">CSS/JS
+      <select id="assetsSelect">
+        <option value="shared">All — first of several blocks</option>
+        <option value="block">Only this block — smallest</option>
+        <option value="none">None — a later block</option>
+      </select>
+    </label>
   </section>
 
   <main class="work" id="work">
@@ -149,7 +182,7 @@ input#highlightInput{width:110px}
         <div class="group"><strong>Source</strong><span class="badge" id="detectedBadge"></span></div>
         <div class="group">
           <input type="file" id="fileInput" class="hidden" multiple>
-          <button type="button" class="btn" id="addTabBtn" title="Add a file to make a tabbed block">＋ Tab</button>
+          <button type="button" class="btn" id="addTabBtn" title="Add a file to make a tabbed block">Tab</button>
           <button type="button" class="btn" id="uploadBtn">Open files</button>
           <button type="button" class="btn" id="copyInputBtn">Copy</button>
           <button type="button" class="btn" id="clearBtn">Clear</button>
@@ -172,7 +205,7 @@ input#highlightInput{width:110px}
             <button type="button" data-view="preview">Preview</button>
             <button type="button" data-view="app" id="appView" class="hidden" title="Run the current HTML file on its own">▶ Run app</button>
           </div>
-          <button type="button" class="btn hidden" id="widthBtn" title="Toggle phone width">📱</button>
+          <button type="button" class="btn hidden" id="widthBtn" title="Toggle phone width" aria-label="Toggle phone width"></button>
           <span class="badge hidden" id="safetyBadge"></span>
         </div>
         <div class="group">
@@ -556,178 +589,154 @@ const CHROME = {
   dark: { bg: "#1e1e24", head: "#272730", border: "#343440", text: "#e6e8ef", muted: "#8b93a7", gutter: "#191920", chip: "rgba(255,255,255,0.08)", btn: "#2f6fe0", hl: "rgba(79,140,255,0.16)", mark: "#4f8cff" },
   light: { bg: "#f8f9fb", head: "#eef0f4", border: "#d8dde6", text: "#1f2328", muted: "#59636e", gutter: "#f1f3f7", chip: "rgba(0,0,0,0.06)", btn: "#2563eb", hl: "rgba(37,99,235,0.10)", mark: "#2563eb" }
 };
+/* Short names keep the output small: every coloured word is one <i class=..>. */
+const TOKEN_CLASS = { comment: "vc", string: "vs", number: "vn", keyword: "vk", builtin: "vb", tag: "vt", attr: "va", property: "vp" };
 
-/* One <span> per line. The newline lives inside the span, so textContent is exactly the source
-   and the code keeps its line breaks even if the host page strips all styling. */
+/* The source newlines stay as real text, so textContent is exactly the source. A line gets its own
+   element only when it has to: highlighted, numbered while wrapping, or an empty last line. */
 function renderLines(code, lang, hlSet, theme, inline, numbered) {
   const lines = splitTokensIntoLines(tokenize(code, lang));
   const c = CHROME[theme], palette = TOKEN_COLORS[theme];
   const width = String(lines.length).length;
+  const used = new Set();
   const html = lines.map((tokens, idx) => {
-    const n = idx + 1, hl = hlSet.has(n), eol = idx < lines.length - 1 ? "\n" : "";
+    const n = idx + 1, hl = hlSet.has(n), last = idx === lines.length - 1;
     const body = tokens.map((tok) => {
       const text = escapeHTML(tok.text);
-      if (tok.type === "plain") return text;
-      if (!inline) return `<span class="v-tok-${tok.type}">${text}</span>`;
-      const extra = tok.type === "keyword" ? "font-weight:600;" : tok.type === "comment" ? "font-style:italic;" : "";
-      return `<span style="color:${palette[tok.type] || palette.plain};${extra}">${text}</span>`;
-    }).join("") + eol;
-    if (!inline) return `<span class="vostan-line${hl ? " vostan-hl" : ""}"${numbered ? ` data-n="${n}"` : ""}>${body}</span>`;
-    const pad = numbered ? `position:relative;padding-left:${width + 2}ch;` : "";
-    const mark = hl ? `background:${c.hl};box-shadow:inset 3px 0 0 ${c.mark};` : "";
+      if (!TOKEN_CLASS[tok.type]) return text;
+      used.add(tok.type);
+      if (!inline) return `<i class=${TOKEN_CLASS[tok.type]}>${text}</i>`;
+      const extra = tok.type === "keyword" ? ";font-weight:600" : tok.type === "comment" ? ";font-style:italic" : "";
+      return `<span style=color:${palette[tok.type]}${extra}>${text}</span>`;
+    }).join("") + (last ? "" : "\n");
+    if (!hl && !numbered && !(last && !body && n > 1)) return body;
+    if (!inline) {
+      const cls = numbered ? (hl ? '"vl vh"' : "vl") : hl ? "vh" : "ve";
+      if (cls === "ve") used.add("end");
+      return `<span class=${cls}>${body}</span>`;
+    }
+    const style = "display:block;min-height:1.55em" +
+      (numbered ? `;position:relative;padding-left:${width + 2}ch` : "") +
+      (hl ? `;background:${c.hl};box-shadow:inset 3px 0 0 ${c.mark}` : "");
     const num = numbered
-      ? `<span aria-hidden="true" style="position:absolute;left:0;width:${width}ch;text-align:right;color:${hl ? c.mark : c.muted};user-select:none;-webkit-user-select:none;">${n}</span>`
+      ? `<span aria-hidden=true style="position:absolute;left:0;width:${width}ch;text-align:right;color:${hl ? c.mark : c.muted};user-select:none;-webkit-user-select:none">${n}</span>`
       : "";
-    return `<span style="display:block;min-height:1.55em;${pad}${mark}">${num}${body}</span>`;
+    return `<span style="${style}">${num}${body}</span>`;
   }).join("");
-  return { html, count: lines.length, width };
+  return { html, count: lines.length, used };
 }
 
+/* The line numbers are plain text, one per line. */
 function gutterHtml(count, hlSet, inlineTheme) {
   const c = inlineTheme && CHROME[inlineTheme];
   const nums = [];
   for (let n = 1; n <= count; n++) {
-    const hl = hlSet.has(n);
-    nums.push(c
-      ? `<span style="display:block;${hl ? `color:${c.mark};font-weight:700;` : ""}">${n}</span>`
-      : `<span${hl ? ' class="vostan-hl-ln"' : ""}>${n}</span>`);
+    nums.push(!hlSet.has(n) ? n : c ? `<b style=color:${c.mark}>${n}</b>` : `<b>${n}</b>`);
   }
   return c
-    ? `<div aria-hidden="true" style="user-select:none;-webkit-user-select:none;padding:14px 10px 14px 12px;background:${c.gutter};border-right:1px solid ${c.border};color:${c.muted};font-size:13.5px;line-height:1.55;text-align:right;flex-shrink:0;">${nums.join("")}</div>`
-    : `<div class="vostan-gutter" aria-hidden="true">${nums.join("")}</div>`;
+    ? `<div aria-hidden=true style="white-space:pre;user-select:none;-webkit-user-select:none;padding:14px 10px 14px 12px;background:${c.gutter};border-right:1px solid ${c.border};color:${c.muted};font-size:13.5px;line-height:1.55;text-align:right;flex-shrink:0">${nums.join("\n")}</div>`
+    : `<div class=vg aria-hidden=true>${nums.join("\n")}</div>`;
 }
 
-function buildScopedCss() {
-  const vars = (theme) => {
+/* need = null writes every rule, for later blocks on the page; otherwise only what this block uses. */
+function buildScopedCss(need) {
+  const has = (key) => !need || need.has(key);
+  const vars = (theme, cls) => {
     const c = CHROME[theme], p = TOKEN_COLORS[theme];
-    return `.vostan-code-wrap.vostan-${theme}{` +
+    return has(cls) && `.vcw.${cls}{` +
       Object.keys(c).map((k) => `--vc-${k}:${c[k]};`).join("") +
-      Object.keys(p).map((k) => `--vt-${k}:${p[k]};`).join("") + "}";
+      Object.keys(TOKEN_CLASS).filter(has).map((k) => `--${TOKEN_CLASS[k]}:${p[k]};`).join("").slice(0, -1) + "}";
   };
-  const tokens = ["comment", "string", "number", "keyword", "builtin", "tag", "attr", "property"]
-    .map((t) => `.vostan-code-wrap .v-tok-${t}{color:var(--vt-${t});${t === "comment" ? "font-style:italic;" : t === "keyword" ? "font-weight:600;" : ""}}`).join("\n");
-  const w = ".vostan-code-wrap";
-  return `<style>
-${vars("dark")}
-${vars("light")}
-${w}{position:relative;margin:16px 0;border-radius:8px;border:1px solid var(--vc-border);background:var(--vc-bg);overflow:hidden;font-family:${MONO};text-align:left}
-${w} .vostan-code-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--vc-head);border-bottom:1px solid var(--vc-border);font-family:${UI_FONT};font-size:12px}
-${w} .vostan-code-meta{display:flex;align-items:center;gap:8px;color:var(--vc-muted);min-width:0}
-${w} .vostan-code-title{color:var(--vc-text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-${w} .vostan-lang-tag{padding:2px 7px;border-radius:4px;background:var(--vc-chip);color:var(--vc-muted);font-size:11px;font-weight:600;text-transform:uppercase}
-${w} .vostan-tab-bar{display:flex;gap:4px;overflow-x:auto;max-width:100%}
-${w} .vostan-tab-btn{background:transparent;color:var(--vc-muted);border:1px solid transparent;padding:4px 10px;border-radius:5px;font-size:12px;cursor:pointer;white-space:nowrap}
-${w} .vostan-tab-btn.vostan-active{background:var(--vc-bg);color:var(--vc-text);border-color:var(--vc-border)}
-${w} .vostan-header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
-${w} .vostan-view-switch{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--vc-border);border-radius:6px}
-${w} .vostan-view-btn{background:transparent;color:var(--vc-muted);border:none;padding:4px 10px;border-radius:4px;font-size:12px;cursor:pointer}
-${w} .vostan-view-btn.vostan-view-active,${w} .vostan-copy-btn{background:var(--vc-btn);color:#fff}
-${w} .vostan-copy-btn{border:none;padding:5px 11px;border-radius:5px;font-size:12px;font-weight:500;cursor:pointer}
-${w} .vostan-code-body{display:flex;align-items:stretch}
-${w} .vostan-preview-frame{display:block;width:100%;height:650px;border:none;background:#fff}
-${w} .vostan-panel-hidden{display:none !important}
-${w} .vostan-gutter{user-select:none;-webkit-user-select:none;padding:14px 10px 14px 12px;background:var(--vc-gutter);border-right:1px solid var(--vc-border);color:var(--vc-muted);font-size:13.5px;line-height:1.55;text-align:right;flex-shrink:0}
-${w} .vostan-gutter span{display:block}
-${w} .vostan-gutter span.vostan-hl-ln{color:var(--vc-mark);font-weight:700}
-${w} pre{margin:0;padding:14px 16px;flex:1;min-width:0;overflow-x:auto;background:transparent;color:var(--vc-text);font-size:13.5px;line-height:1.55;white-space:pre}
-${w} code{display:block;width:max-content;min-width:100%;font-family:inherit;font-size:inherit;background:transparent;color:inherit;padding:0;white-space:inherit}
-${w}.vostan-wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
-${w}.vostan-wrap code{width:auto}
-${w} .vostan-line{display:block;min-height:1.55em}
-${w} .vostan-line.vostan-hl{background:var(--vc-hl);box-shadow:inset 3px 0 0 var(--vc-mark)}
-${w} .vostan-line[data-n]{position:relative;padding-left:5ch}
-${w} .vostan-line[data-n]::before{content:attr(data-n);position:absolute;left:0;width:3.5ch;text-align:right;color:var(--vc-muted);user-select:none;-webkit-user-select:none}
-${tokens}
-</style>`;
+  const rules = [
+    vars("dark", "vdk"),
+    vars("light", "vlt"),
+    `.vcw{position:relative;margin:16px 0;border-radius:8px;border:1px solid var(--vc-border);background:var(--vc-bg);overflow:hidden;font-family:${MONO};text-align:left}`,
+    has("header") && `.vcw .vch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--vc-head);border-bottom:1px solid var(--vc-border);font-family:${UI_FONT};font-size:12px}`,
+    has("meta") && `.vcw .vcm{display:flex;align-items:center;gap:8px;color:var(--vc-muted);min-width:0}`,
+    has("title") && `.vcw .vcn{color:var(--vc-text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`,
+    has("lang") && `.vcw .vcl{padding:2px 7px;border-radius:4px;background:var(--vc-chip);color:var(--vc-muted);font-size:11px;font-weight:600;text-transform:uppercase}`,
+    has("tabs") && `.vcw .vcts{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+.vcw .vcts button{background:transparent;color:var(--vc-muted);border:1px solid transparent;padding:4px 10px;border-radius:5px;font-size:12px;cursor:pointer;white-space:nowrap}
+.vcw .vcts .von{background:var(--vc-bg);color:var(--vc-text);border-color:var(--vc-border)}`,
+    has("actions") && `.vcw .vca{display:flex;align-items:center;gap:8px;margin-left:auto}`,
+    has("preview") && `.vcw .vcv{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--vc-border);border-radius:6px}
+.vcw .vcv button{background:transparent;color:var(--vc-muted);border:none;padding:4px 10px;border-radius:4px;font-size:12px;cursor:pointer}
+.vcw .vcv .von{background:var(--vc-btn);color:#fff}
+.vcw .vcx iframe{display:block;width:100%;height:650px;border:none;background:#fff}`,
+    has("copy") && `.vcw .vcc{background:var(--vc-btn);color:#fff;border:none;padding:5px 11px;border-radius:5px;font-size:12px;font-weight:500;cursor:pointer}`,
+    `.vcw .vcb{display:flex;align-items:stretch}`,
+    (has("tabs") || has("preview")) && `.vcw .voff{display:none!important}`,
+    has("gutter") && `.vcw .vg{white-space:pre;user-select:none;-webkit-user-select:none;padding:14px 10px 14px 12px;background:var(--vc-gutter);border-right:1px solid var(--vc-border);color:var(--vc-muted);font-size:13.5px;line-height:1.55;text-align:right;flex-shrink:0}
+.vcw .vg b{color:var(--vc-mark)}`,
+    `.vcw pre{margin:0;padding:14px 16px;flex:1;min-width:0;overflow-x:auto;background:transparent;color:var(--vc-text);font-size:13.5px;line-height:1.55;white-space:pre}`,
+    `.vcw code{display:block;width:max-content;min-width:100%;font-family:inherit;font-size:inherit;background:transparent;color:inherit;padding:0;white-space:inherit}`,
+    has("wrap") && `.vcw.vwr pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.vcw.vwr code{width:auto}`,
+    (has("hl") || has("numbered") || has("end")) && `.vcw .vl,.vcw .vh,.vcw .ve{display:block;min-height:1.55em}`,
+    has("hl") && `.vcw .vh{background:var(--vc-hl);box-shadow:inset 3px 0 0 var(--vc-mark)}`,
+    has("numbered") && `.vcw code{counter-reset:vl}
+.vcw .vl{position:relative;padding-left:5ch;counter-increment:vl}
+.vcw .vl::before{content:counter(vl);position:absolute;left:0;width:3.5ch;text-align:right;color:var(--vc-muted);user-select:none;-webkit-user-select:none}`,
+    `.vcw i{font:inherit;font-style:normal}`,
+    ...Object.entries(TOKEN_CLASS).filter(([type]) => has(type)).map(([type, cls]) =>
+      `.vcw .${cls}{color:var(--${cls})${type === "comment" ? ";font-style:italic" : type === "keyword" ? ";font-weight:600" : ""}}`)
+  ];
+  return `<style>\n${rules.filter(Boolean).join("\n")}\n</style>`;
 }
 
-/* Every function is always shipped: later blocks on the same page (without CSS/JS) rely on them. */
-function buildScript() {
-  return `<script>
-function vostanActiveCode(wrap) {
-  var idx = Number(wrap.getAttribute("data-active-idx") || 0);
-  return wrap.querySelectorAll(".vostan-code-body")[idx].querySelector("code").textContent;
-}
-function vostanCopyCode(btn) {
-  var text = vostanActiveCode(btn.closest(".vostan-code-wrap"));
-  function done() {
-    btn.textContent = "Copied!";
-    setTimeout(function () { btn.textContent = "Copy"; }, 1600);
-  }
-  function fallback() {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.cssText = "position:fixed;opacity:0";
-    document.body.appendChild(ta);
-    ta.select();
-    if (document.execCommand("copy")) done();
-    document.body.removeChild(ta);
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
-  else fallback();
-}
-function vostanSetView(btn, mode) {
-  var wrap = btn.closest(".vostan-code-wrap");
-  var box = wrap.querySelector(".vostan-preview-box");
-  if (!box) return;
-  var idx = Number(wrap.getAttribute("data-active-idx") || 0);
-  var buttons = wrap.querySelectorAll(".vostan-view-btn");
-  for (var b = 0; b < buttons.length; b++) buttons[b].classList.toggle("vostan-view-active", b === (mode === "preview" ? 1 : 0));
-  box.innerHTML = "";
-  if (mode === "preview") {
-    var frame = document.createElement("iframe");
-    frame.className = "vostan-preview-frame";
-    frame.setAttribute("sandbox", "allow-scripts");
-    frame.setAttribute("title", "HTML Preview");
-    frame.style.cssText = "display:block;width:100%;height:650px;border:none;background:#fff";
-    frame.srcdoc = vostanActiveCode(wrap);
-    box.appendChild(frame);
-  }
-  box.classList.toggle("vostan-panel-hidden", mode !== "preview");
-  var panels = wrap.querySelectorAll(".vostan-code-body");
-  for (var i = 0; i < panels.length; i++) panels[i].classList.toggle("vostan-panel-hidden", mode === "preview" || i !== idx);
-}
-function vostanSwitchTab(btn, idx) {
-  var wrap = btn.closest(".vostan-code-wrap");
-  wrap.setAttribute("data-active-idx", String(idx));
-  var tabs = wrap.querySelectorAll(".vostan-tab-btn");
-  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("vostan-active", i === idx);
-  var panels = wrap.querySelectorAll(".vostan-code-body");
-  for (var j = 0; j < panels.length; j++) panels[j].classList.toggle("vostan-panel-hidden", j !== idx);
-  var sw = wrap.querySelector(".vostan-view-switch");
-  if (sw) {
-    sw.classList.toggle("vostan-panel-hidden", panels[idx].getAttribute("data-lang") !== "html");
-    vostanSetView(btn, "code");
-  }
-}
-<\/script>`;
+/* The block scripts, compact on purpose because they are pasted into every page. */
+const SCRIPTS = {
+  text: `function vcText(w){return w.querySelectorAll(".vcb")[+w.dataset.i||0].querySelector("code").textContent}`,
+  copy: `function vcCopy(b){var t=vcText(b.closest(".vcw"));
+function ok(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy"},1600)}
+function old(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();if(document.execCommand("copy"))ok();a.remove()}
+navigator.clipboard?navigator.clipboard.writeText(t).then(ok,old):old()}`,
+  view: `function vcView(b,p){var w=b.closest(".vcw"),x=w.querySelector(".vcx"),i=+w.dataset.i||0;if(!x)return;
+w.querySelectorAll(".vcv button").forEach(function(e,n){e.classList.toggle("von",n==p)});x.innerHTML="";
+if(p){var f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts");f.title="HTML Preview";f.srcdoc=vcText(w);x.appendChild(f)}
+x.classList.toggle("voff",!p);w.querySelectorAll(".vcb").forEach(function(e,n){e.classList.toggle("voff",!!p||n!=i)})}`,
+  tab: `function vcTab(b,i){var w=b.closest(".vcw"),v=w.querySelector(".vcv"),s=w.querySelectorAll(".vcb");w.dataset.i=i;
+w.querySelectorAll(".vcts button").forEach(function(e,n){e.classList.toggle("von",n==i)});
+s.forEach(function(e,n){e.classList.toggle("voff",n!=i)});
+if(v){v.classList.toggle("voff",s[i].dataset.lang!="html");vcView(b,0)}}`
+};
+
+function buildScript(need) {
+  const has = (key) => !need || need.has(key);
+  const parts = [];
+  if (has("copy") || has("preview")) parts.push(SCRIPTS.text);
+  if (has("copy")) parts.push(SCRIPTS.copy);
+  if (has("preview")) parts.push(SCRIPTS.view);
+  // vcTab only calls vcView when the block has a Preview switch, which implies it was included.
+  if (has("tabs")) parts.push(SCRIPTS.tab);
+  return parts.length ? `<script>\n${parts.join("\n")}\n<\/script>` : "";
 }
 
 function buildStrictSnippet(files, o) {
   const c = CHROME[o.theme];
-  const wrapStyle = o.wrap ? "white-space:pre-wrap;overflow-wrap:anywhere;" : "white-space:pre;overflow-x:auto;";
+  const wrapStyle = o.wrap ? "white-space:pre-wrap;overflow-wrap:anywhere" : "white-space:pre;overflow-x:auto";
   return files.map((file, idx) => {
     const lang = resolveLanguage(file.code, file.lang);
     const hlSet = parseLineRanges(file.highlight);
-    const inlineNumbers = o.lineNumbers && o.wrap;
-    const r = renderLines(file.code, lang, hlSet, o.theme, true, inlineNumbers);
+    const r = renderLines(file.code, lang, hlSet, o.theme, true, o.lineNumbers && o.wrap);
     const title = file.title.trim() || (files.length > 1 ? `File ${idx + 1}` : "");
     const head = title || o.langBadge
-      ? `\n  <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:${c.head};border-bottom:1px solid ${c.border};font-family:${UI_FONT};font-size:12px;">` +
-        (title ? `<span style="color:${c.text};font-weight:600;">${escapeHTML(title)}</span>` : "") +
-        (o.langBadge ? `<span style="padding:2px 7px;border-radius:4px;background:${c.chip};color:${c.muted};font-size:11px;font-weight:600;text-transform:uppercase;">${escapeHTML(LANG_LABELS[lang] || lang)}</span>` : "") +
+      ? `\n<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:${c.head};border-bottom:1px solid ${c.border};font-family:${UI_FONT};font-size:12px">` +
+        (title ? `<span style=color:${c.text};font-weight:600>${escapeHTML(title)}</span>` : "") +
+        (o.langBadge ? `<span style="padding:2px 7px;border-radius:4px;background:${c.chip};color:${c.muted};font-size:11px;font-weight:600;text-transform:uppercase">${escapeHTML(LANG_LABELS[lang] || lang)}</span>` : "") +
         `</div>`
       : "";
-    const gutter = o.lineNumbers && !o.wrap ? "\n    " + gutterHtml(r.count, hlSet, o.theme) : "";
-    return `<div style="margin:16px 0;border-radius:8px;border:1px solid ${c.border};background:${c.bg};overflow:hidden;text-align:left;font-family:${MONO};">${head}
-  <div style="display:flex;align-items:stretch;">${gutter}
-    <pre style="margin:0;padding:14px 16px;flex:1;min-width:0;background:transparent;color:${c.text};font-size:13.5px;line-height:1.55;${wrapStyle}"><code style="display:block;font-family:inherit;background:transparent;padding:0;${o.wrap ? "" : "width:max-content;min-width:100%;"}">${r.html}</code></pre>
-  </div>
+    const gutter = o.lineNumbers && !o.wrap ? gutterHtml(r.count, hlSet, o.theme) : "";
+    return `<div style="margin:16px 0;border-radius:8px;border:1px solid ${c.border};background:${c.bg};overflow:hidden;text-align:left;font-family:${MONO}">${head}
+<div style=display:flex;align-items:stretch>${gutter}<pre style="margin:0;padding:14px 16px;flex:1;min-width:0;background:transparent;color:${c.text};font-size:13.5px;line-height:1.55;${wrapStyle}"><code style="display:block;font-family:inherit;background:transparent;padding:0${o.wrap ? "" : ";width:max-content;min-width:100%"}">${r.html}</code></pre></div>
 </div>`;
   }).join("\n");
 }
 
-/* files: [{code, title, lang, highlight}]; o: {mode, theme, copyBtn, langBadge, lineNumbers, wrap, includeAssets} */
+/* files: [{code, title, lang, highlight}]
+   o: {mode, theme, copyBtn, langBadge, lineNumbers, wrap, assets}
+   assets: "shared" (everything, for the first of several blocks), "block" (only what this block
+   uses, smallest) or "none" (a later block). */
 function buildSnippet(files, o) {
   const list = files.filter((f) => f.code.trim());
   if (!list.length) return "";
@@ -737,27 +746,34 @@ function buildSnippet(files, o) {
   const multi = list.length > 1;
   const langs = list.map((f) => resolveLanguage(f.code, f.lang));
   const hasHtml = langs.includes("html");
+  const theme = o.theme === "dark" ? "vdk" : "vlt";
+  const need = new Set([theme]);
+  if (o.wrap) need.add("wrap");
 
   const viewSwitch = hasHtml
-    ? `\n      <div class="vostan-view-switch${langs[0] === "html" ? "" : " vostan-panel-hidden"}">
-        <button type="button" class="vostan-view-btn vostan-view-active" onclick="vostanSetView(this, 'code')">Code</button>
-        <button type="button" class="vostan-view-btn" onclick="vostanSetView(this, 'preview')">Preview</button>
-      </div>` : "";
-  const copy = o.copyBtn ? `\n      <button type="button" class="vostan-copy-btn" onclick="vostanCopyCode(this)">Copy</button>` : "";
-  const actions = viewSwitch || copy ? `\n    <div class="vostan-header-actions">${viewSwitch}${copy}\n    </div>` : "";
+    ? `<div class="vcv${langs[0] === "html" ? "" : " voff"}"><button type=button class=von onclick=vcView(this,0)>Code</button><button type=button onclick=vcView(this,1)>Preview</button></div>` : "";
+  const copy = o.copyBtn ? `<button type=button class=vcc onclick=vcCopy(this)>Copy</button>` : "";
+  const actions = viewSwitch || copy ? `<div class=vca>${viewSwitch}${copy}</div>` : "";
+  if (actions) need.add("actions");
+  if (copy) need.add("copy");
+  if (hasHtml) need.add("preview");
 
   let header = "";
   if (multi) {
+    need.add("header").add("tabs");
     const buttons = list.map((f, i) =>
-      `<button type="button" class="vostan-tab-btn${i === 0 ? " vostan-active" : ""}" onclick="vostanSwitchTab(this, ${i})">${escapeHTML(f.title.trim() || `File ${i + 1}`)}</button>`).join("");
-    header = `\n  <div class="vostan-code-header">\n    <div class="vostan-tab-bar">${buttons}</div>${actions}\n  </div>`;
+      `<button type=button${i ? "" : " class=von"} onclick=vcTab(this,${i})>${escapeHTML(f.title.trim() || `File ${i + 1}`)}</button>`).join("");
+    header = `\n<div class=vch><div class=vcts>${buttons}</div>${actions}</div>`;
   } else {
     const title = list[0].title.trim();
     if (title || o.langBadge || actions) {
-      header = `\n  <div class="vostan-code-header">\n    <div class="vostan-code-meta">` +
-        (title ? `\n      <span class="vostan-code-title">${escapeHTML(title)}</span>` : "") +
-        (o.langBadge ? `\n      <span class="vostan-lang-tag">${escapeHTML(LANG_LABELS[langs[0]] || langs[0])}</span>` : "") +
-        `\n    </div>${actions}\n  </div>`;
+      need.add("header").add("meta");
+      if (title) need.add("title");
+      if (o.langBadge) need.add("lang");
+      header = `\n<div class=vch><div class=vcm>` +
+        (title ? `<span class=vcn>${escapeHTML(title)}</span>` : "") +
+        (o.langBadge ? `<span class=vcl>${escapeHTML(LANG_LABELS[langs[0]] || langs[0])}</span>` : "") +
+        `</div>${actions}</div>`;
     }
   }
 
@@ -770,28 +786,36 @@ function buildSnippet(files, o) {
       inner = escapeHTML(src);
       count = src.split("\n").length;
     } else {
-      const r = renderLines(file.code, lang, hlSet, o.theme, false, o.lineNumbers && o.wrap);
+      const numbered = o.lineNumbers && o.wrap;
+      const r = renderLines(file.code, lang, hlSet, o.theme, false, numbered);
       inner = r.html;
       count = r.count;
+      r.used.forEach((type) => need.add(type));
+      if (numbered) need.add("numbered");
+      if ([...hlSet].some((n) => n >= 1 && n <= count)) need.add("hl");
     }
     // A side gutter cannot stay aligned with wrapped lines, so wrapped blocks number each line instead.
-    if (o.lineNumbers && !o.wrap) gutter = "\n    " + gutterHtml(count, hlSet, null);
-    const cls = prism ? ` class="language-${lang === "plaintext" ? "none" : lang}"` : "";
-    return `\n  <div class="vostan-code-body${i ? " vostan-panel-hidden" : ""}" data-lang="${escapeHTML(lang)}">${gutter}\n    <pre><code${cls}>${inner}</code></pre>\n  </div>`;
+    if (o.lineNumbers && !o.wrap) {
+      gutter = gutterHtml(count, hlSet, null);
+      need.add("gutter");
+    }
+    const cls = prism ? ` class=language-${lang === "plaintext" ? "none" : lang}` : "";
+    const data = hasHtml && multi ? ` data-lang=${escapeHTML(lang)}` : "";
+    return `\n<div class="vcb${i ? " voff" : ""}"${data}>${gutter}<pre><code${cls}>${inner}</code></pre></div>`;
   }).join("");
 
-  const preview = hasHtml ? `\n  <div class="vostan-preview-box vostan-panel-hidden"></div>` : "";
-  const markup = `<div class="vostan-code-wrap vostan-${o.theme}${o.wrap ? " vostan-wrap" : ""}" data-active-idx="0">${header}${panels}${preview}\n</div>`;
-  if (!o.includeAssets) return markup;
-  if (!prism) return `${buildScopedCss()}\n${markup}\n${buildScript()}`;
+  const preview = hasHtml ? `\n<div class="vcx voff"></div>` : "";
+  const markup = `<div class="vcw ${theme}${o.wrap ? " vwr" : ""}">${header}${panels}${preview}\n</div>`;
+  if (o.assets === "none") return markup;
 
-  const cdn = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0";
-  return `<link rel="stylesheet" href="${cdn}/themes/${o.theme === "dark" ? "prism-tomorrow" : "prism"}.min.css">
-${buildScopedCss()}
-${markup}
-<script src="${cdn}/components/prism-core.min.js"><\/script>
-<script src="${cdn}/plugins/autoloader/prism-autoloader.min.js"><\/script>
-${buildScript()}`;
+  const only = o.assets === "block" ? need : null;
+  const out = [buildScopedCss(only), markup, buildScript(only)];
+  if (prism) {
+    const cdn = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0";
+    out.unshift(`<link rel=stylesheet href=${cdn}/themes/${o.theme === "dark" ? "prism-tomorrow" : "prism"}.min.css>`);
+    out.splice(3, 0, `<script src=${cdn}/components/prism-core.min.js><\/script>\n<script src=${cdn}/plugins/autoloader/prism-autoloader.min.js><\/script>`);
+  }
+  return out.filter(Boolean).join("\n");
 }
 
 /* Code text is HTML-escaped, so only real markup can match; "body {" is checked in <style> only. */
@@ -896,7 +920,26 @@ function enableDrop(zone, onFiles) {
   // A file dropped beside the editor must not navigate away from the app.
   ["dragover", "drop"].forEach((type) => window.addEventListener(type, (e) => { if (hasFiles(e)) e.preventDefault(); }));
 }
+/* Small line icons on the buttons. */
+const ICONS = {
+  sampleBtn: "M12 3l2 5.5L20 10l-6 2-2 6-2-6-6-2 6-1.500z M19 16v4 M17 18h4",
+  addTabBtn: "M12 5v14 M5 12h14",
+  uploadBtn: "M4 7a2 2 0 012-2h4l2 3h6a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2z",
+  copyInputBtn: "M9 9h11v11H9z M5 15V4h11",
+  copyOutputBtn: "M9 9h11v11H9z M5 15V4h11",
+  clearBtn: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13",
+  downloadBtn: "M12 4v11 M7 10l5 5 5-5 M5 20h14",
+  widthBtn: "M7 3h10v18H7z M11 18h2"
+};
+function addIcon(el, path) {
+  el.insertAdjacentHTML("afterbegin", '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>');
+}
+function addIcons() {
+  for (const [id, path] of Object.entries(ICONS)) if ($(id)) addIcon($(id), path);
+  document.querySelectorAll(".bar strong").forEach((el) => addIcon(el, "M8 7l-5 5 5 5 M16 7l5 5-5 5"));
+}
 function initShell() {
+  addIcons();
   const root = document.documentElement;
   const setTheme = (t) => { root.dataset.ui = t; $("uiTheme").textContent = t === "light" ? "☾ Dark UI" : "☀ Light UI"; };
   setTheme(store.get("vostan_ui_theme", matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
@@ -928,10 +971,10 @@ function initShell() {
 const PREFS = "vostan_converter_prefs_v1", DRAFT = "vostan_code_draft_v2";
 const els = {};
 ["codeInput","fileInput","fileTabsBar","dropZone","langSelect","modeSelect","themeSelect","titleInput","highlightInput",
- "optCopyBtn","optLangBadge","optLineNumbers","optWrap","optIncludeAssets","copyOpt","assetsOpt","detectedBadge","safetyBadge",
+ "optCopyBtn","optLangBadge","optLineNumbers","optWrap","assetsSelect","copyOpt","assetsOpt","detectedBadge","safetyBadge",
  "inputStats","outputStats","modeNote","outputCode","emptyOutput","stage","previewFrame","viewSeg","appView","widthBtn"]
   .forEach((id) => { els[id] = $(id); });
-const OPTIONS = { copyBtn: "optCopyBtn", langBadge: "optLangBadge", lineNumbers: "optLineNumbers", wrap: "optWrap", includeAssets: "optIncludeAssets" };
+const OPTIONS = { copyBtn: "optCopyBtn", langBadge: "optLangBadge", lineNumbers: "optLineNumbers", wrap: "optWrap" };
 
 for (const [value, label] of [["auto", "Auto-detect"], ...Object.entries(LANG_LABELS)]) {
   els.langSelect.add(new Option(label, value));
@@ -940,10 +983,17 @@ for (const [value, label] of [["auto", "Auto-detect"], ...Object.entries(LANG_LA
 const blank = (id) => ({ id, title: "", lang: "auto", code: "", highlight: "" });
 let files = [blank(1)], activeId = 1, view = "html", output = "", timer;
 
+/* Size is what matters when pasting, so show bytes, and the saving from the smallest setting. */
+function sizeText(text) {
+  const kb = (s) => (new TextEncoder().encode(s).length / 1024).toFixed(1) + " KB";
+  const o = options();
+  if (!text || o.mode === "inline-strict" || o.assets !== "shared") return text ? kb(text) : "0 KB";
+  return `${kb(text)} · ${kb(buildSnippet(files, { ...o, assets: "block" }))} as “only this block”`;
+}
 const active = () => files.find((f) => f.id === activeId) || files[0];
 const nextId = () => Math.max(0, ...files.map((f) => f.id)) + 1;
 const options = () => ({
-  mode: els.modeSelect.value, theme: els.themeSelect.value,
+  mode: els.modeSelect.value, theme: els.themeSelect.value, assets: els.assetsSelect.value,
   ...Object.fromEntries(Object.entries(OPTIONS).map(([k, id]) => [k, els[id].checked]))
 });
 
@@ -1028,7 +1078,7 @@ function render() {
   els.widthBtn.classList.toggle("hidden", empty || view === "html");
   els.safetyBadge.classList.toggle("hidden", empty);
   els.outputCode.textContent = output;
-  els.outputStats.textContent = `${output.length.toLocaleString()} chars`;
+  els.outputStats.textContent = sizeText(output);
   if (!empty) {
     const safe = validateSnippet(output, o.mode);
     els.safetyBadge.textContent = safe ? "✓ Vostan safe" : "⚠ Unsafe tag";
@@ -1039,9 +1089,9 @@ function render() {
     b.setAttribute("aria-pressed", String(b.dataset.view === view));
   }
   if (!empty && view !== "html") {
-    // The preview always includes CSS/JS, as the page's first block would supply them.
+    // The preview always includes the CSS/JS this block needs, even when the output leaves it out.
     const doc = view === "app" ? code
-      : `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>html{background:#fff;font-family:sans-serif}body{margin:16px}</style></head><body>\n${buildSnippet(files, { ...o, includeAssets: true })}\n</body></html>`;
+      : `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>html{background:#fff;font-family:sans-serif}body{margin:16px}</style></head><body>\n${buildSnippet(files, { ...o, assets: "block" })}\n</body></html>`;
     if (els.previewFrame.srcdoc !== doc) els.previewFrame.srcdoc = doc;
   }
   store.set(DRAFT, { files, activeId });
@@ -1085,6 +1135,8 @@ if (prefs.mode) els.modeSelect.value = prefs.mode;
 if (prefs.theme) els.themeSelect.value = prefs.theme;
 if (!els.modeSelect.value) els.modeSelect.selectedIndex = 0;
 if (!els.themeSelect.value) els.themeSelect.selectedIndex = 0;
+els.assetsSelect.value = prefs.assets || (prefs.includeAssets === false ? "none" : "shared");
+if (!els.assetsSelect.value) els.assetsSelect.selectedIndex = 0;
 for (const [key, id] of Object.entries(OPTIONS)) if (typeof prefs[key] === "boolean") els[id].checked = prefs[key];
 const draft = store.get(DRAFT, null);
 if (draft && Array.isArray(draft.files) && draft.files.length) {
@@ -1095,7 +1147,7 @@ load(activeId);
 
 enableIndent(els.codeInput);
 [els.codeInput, els.titleInput, els.highlightInput].forEach((el) => el.addEventListener("input", schedule));
-[els.langSelect, els.modeSelect, els.themeSelect, ...Object.values(OPTIONS).map((id) => els[id])].forEach((el) =>
+[els.langSelect, els.modeSelect, els.themeSelect, els.assetsSelect, ...Object.values(OPTIONS).map((id) => els[id])].forEach((el) =>
   el.addEventListener("change", () => { store.set(PREFS, options()); render(); }));
 window.addEventListener("pagehide", render);
 
